@@ -1,0 +1,226 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ResourceDictionary.ThemeDictionaries>
+        <!-- Windows 11 Native Fluent + Google Antigravity Dark -->
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="AgBgPrimaryBrush" Color="#0F1117" />
+            <SolidColorBrush x:Key="AgGlassBgPrimaryBrush" Color="#340D1018" />
+            <SolidColorBrush x:Key="AgBgElevatedBrush" Color="#161922" />
+            <SolidColorBrush x:Key="AgGlassElevatedBrush" Color="#9E151923" />
+            <SolidColorBrush x:Key="AgBgSurfaceBrush" Color="#1E222D" />
+            <SolidColorBrush x:Key="AgGlassSurfaceBrush" Color="#18FFFFFF" />
+            <SolidColorBrush x:Key="AgBgHoverBrush" Color="#26FFFFFF" />
+            <SolidColorBrush x:Key="AgBgPressedBrush" Color="#12FFFFFF" />
+            <SolidColorBrush x:Key="AgBorderBrush" Color="#2BFFFFFF" />
+            <SolidColorBrush x:Key="AgBorderSubtleBrush" Color="#19FFFFFF" />
+
+            <SolidColorBrush x:Key="AgTextPrimaryBrush" Color="#F4F6FA" />
+            <SolidColorBrush x:Key="AgTextSecondaryBrush" Color="#AAB5C8" />
+            <SolidColorBrush x:Key="AgTextMutedBrush" Color="#737E94" />
+
+            <SolidColorBrush x:Key="AgAccentPrimaryBrush" Color="#5B95F9" />
+            <SolidColorBrush x:Key="AgAccentSecondaryBrush" Color="#8878F8" />
+            <SolidColorBrush x:Key="AgAccentCyanBrush" Color="#38BDF8" />
+            <SolidColorBrush x:Key="AgAccentSoftBgBrush" Color="#284E8DF5" />
+            <SolidColorBrush x:Key="AgAccentSoftBorderBrush" Color="#594E8DF5" />
+
+            <SolidColorBrush x:Key="AgUserMsgBgBrush" Color="#1AFFFFFF" />
+            <SolidColorBrush x:Key="AgAssistantMsgBgBrush" Color="#0CFFFFFF" />
+            <SolidColorBrush x:Key="AgCodeBgBrush" Color="#B8090B10" />
+
+            <SolidColorBrush x:Key="AgWarningBgBrush" Color="#28D97706" />
+            <SolidColorBrush x:Key="AgWarningBorderBrush" Color="#70F59E0B" />
+            <SolidColorBrush x:Key="AgWarningTextBrush" Color="#FBBF24" />
+
+            <SolidColorBrush x:Key="AgDangerBgBrush" Color="#28EF4444" />
+            <SolidColorBrush x:Key="AgDangerBorderBrush" Color="#70EF4444" />
+            <SolidColorBrush x:Key="AgDangerTextBrush" Color="#FCA5A5" />
+
+            <SolidColorBrush x:Key="AgSuccessTextBrush" Color="#34D399" />
+            <SolidColorBrush x:Key="AgSuccessBgBrush" Color="#2210B981" />
+
+            <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+        </ResourceDictionary>
+
+        <!-- Windows 11 Native Fluent + Google Antigravity White -->
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="AgBgPrimaryBrush" Color="#F4F7FB" />
+            <SolidColorBrush x:Key="AgGlassBgPrimaryBrush" Color="#52FFFFFF" />
+            <SolidColorBrush x:Key="AgBgElevatedBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="AgGlassElevatedBrush" Color="#BDFFFFFF" />
+            <SolidColorBrush x:Key="AgBgSurfaceBrush" Color="#EEF2F7" />
+            <SolidColorBrush x:Key="AgGlassSurfaceBrush" Color="#120F172A" />
+            <SolidColorBrush x:Key="AgBgHoverBrush" Color="#1E0F172A" />
+            <SolidColorBrush x:Key="AgBgPressedBrush" Color="#0D0F172A" />
+            <SolidColorBrush x:Key="AgBorderBrush" Color="#330F172A" />
+            <SolidColorBrush x:Key="AgBorderSubtleBrush" Color="#1C0F172A" />
+
+            <SolidColorBrush x:Key="AgTextPrimaryBrush" Color="#0F172A" />
+            <SolidColorBrush x:Key="AgTextSecondaryBrush" Color="#475569" />
+            <SolidColorBrush x:Key="AgTextMutedBrush" Color="#64748B" />
+
+            <SolidColorBrush x:Key="AgAccentPrimaryBrush" Color="#2563EB" />
+            <SolidColorBrush x:Key="AgAccentSecondaryBrush" Color="#6366F1" />
+            <SolidColorBrush x:Key="AgAccentCyanBrush" Color="#0284C7" />
+            <SolidColorBrush x:Key="AgAccentSoftBgBrush" Color="#1E2563EB" />
+            <SolidColorBrush x:Key="AgAccentSoftBorderBrush" Color="#4D2563EB" />
+
+            <SolidColorBrush x:Key="AgUserMsgBgBrush" Color="#D9EFF6FF" />
+            <SolidColorBrush x:Key="AgAssistantMsgBgBrush" Color="#C8FFFFFF" />
+            <SolidColorBrush x:Key="AgCodeBgBrush" Color="#D9EEF2F7" />
+
+            <SolidColorBrush x:Key="AgWarningBgBrush" Color="#24D97706" />
+            <SolidColorBrush x:Key="AgWarningBorderBrush" Color="#66D97706" />
+            <SolidColorBrush x:Key="AgWarningTextBrush" Color="#B45309" />
+
+            <SolidColorBrush x:Key="AgDangerBgBrush" Color="#24DC2626" />
+            <SolidColorBrush x:Key="AgDangerBorderBrush" Color="#66DC2626" />
+            <SolidColorBrush x:Key="AgDangerTextBrush" Color="#B91C1C" />
+
+            <SolidColorBrush x:Key="AgSuccessTextBrush" Color="#059669" />
+            <SolidColorBrush x:Key="AgSuccessBgBrush" Color="#1E059669" />
+
+            <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <LinearGradientBrush x:Key="AgBrandGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#4E8DF5" Offset="0.0" />
+        <GradientStop Color="#7C6BF5" Offset="0.55" />
+        <GradientStop Color="#38BDF8" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <!-- Experimental Liquid Glass Specular & Refractive Brushes -->
+    <LinearGradientBrush x:Key="AgLiquidBorderBrush" StartPoint="0,0" EndPoint="0.3,1">
+        <GradientStop Color="#88FFFFFF" Offset="0.0" />
+        <GradientStop Color="#2EFFFFFF" Offset="0.22" />
+        <GradientStop Color="#14FFFFFF" Offset="0.78" />
+        <GradientStop Color="#4538BDF8" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="AgLiquidWindowSheenBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#22FFFFFF" Offset="0.0" />
+        <GradientStop Color="#0D141D32" Offset="0.48" />
+        <GradientStop Color="#1E38BDF8" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="AgLiquidTopSpecularBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#00FFFFFF" Offset="0.0" />
+        <GradientStop Color="#B8FFFFFF" Offset="0.5" />
+        <GradientStop Color="#00FFFFFF" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <Style x:Key="AgIconButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{ThemeResource AgTextSecondaryBrush}" />
+        <Setter Property="Padding" Value="6" />
+        <Setter Property="MinWidth" Value="28" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="CornerRadius" Value="7" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border
+                        x:Name="RootBorder"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="RootBorder" Storyboard.TargetProperty="Background">
+                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource AgBgHoverBrush}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="RootBorder" Storyboard.TargetProperty="Background">
+                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource AgBgPressedBrush}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <ContentPresenter
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="AgPillButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{ThemeResource AgGlassSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource AgBorderSubtleBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{ThemeResource AgTextPrimaryBrush}" />
+        <Setter Property="Padding" Value="10,4" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontFamily" Value="Segoe UI Variable Text" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border
+                        x:Name="PillBorder"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="PillBorder" Storyboard.TargetProperty="Background">
+                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource AgBgHoverBrush}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="PillBorder" Storyboard.TargetProperty="Background">
+                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource AgBgPressedBrush}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <ContentPresenter
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="AgAccentButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{ThemeResource AgAccentPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource AgAccentPrimaryBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="#FFFFFF" />
+        <Setter Property="Padding" Value="12,5" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontFamily" Value="Segoe UI Variable Text" />
+    </Style>
+</ResourceDictionary>

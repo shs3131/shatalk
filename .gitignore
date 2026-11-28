@@ -1,0 +1,11 @@
+# Build outputs & packages
+**/bin/
+**/obj/
+releases/
+.vs/
+*.user
+*.suo
+
+# Local runtime & temp caches
+progress/**/demo_error.txt
+progress/**/_sample_assets/

@@ -1,0 +1,346 @@
+<UserControl
+    x:Class="ShaTalk.Views.SettingsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Background="Transparent">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Fluent Top Bar -->
+        <Border
+            Grid.Row="0"
+            Background="{ThemeResource AgGlassElevatedBrush}"
+            BorderBrush="{ThemeResource AgBorderSubtleBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="12,9">
+            <Grid>
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button x:Name="BtnBack" Click="BtnBack_Click" Style="{StaticResource AgIconButtonStyle}">
+                        <FontIcon Glyph="&#xE72B;" FontSize="13" />
+                    </Button>
+                    <TextBlock
+                        x:Name="TxtSettingsTitle"
+                        Text="Ayarlar"
+                        FontSize="14.5"
+                        FontFamily="Segoe UI Variable Display"
+                        FontWeight="SemiBold"
+                        Foreground="{ThemeResource AgTextPrimaryBrush}"
+                        VerticalAlignment="Center" />
+                    <Border Background="{ThemeResource AgAccentSoftBgBrush}" BorderBrush="{ThemeResource AgAccentSoftBorderBrush}" BorderThickness="1" CornerRadius="9" Padding="7,1">
+                        <TextBlock Text="v0.1.1-alpha" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource AgAccentPrimaryBrush}" />
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock x:Name="TxtSaveStatus" Foreground="{ThemeResource AgSuccessTextBrush}" FontSize="11.5" VerticalAlignment="Center" Visibility="Collapsed" />
+                    <Button x:Name="BtnSave" Click="BtnSave_Click" Style="{StaticResource AgAccentButtonStyle}">
+                        <TextBlock x:Name="TxtSaveButton" Text="Kaydet" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Scrollable Native Windows 11 Settings Rows -->
+        <ScrollViewer Grid.Row="1" Padding="14,12">
+            <StackPanel Spacing="12">
+
+                <!-- 1. General, Theme, Liquid Glass & Stealth -->
+                <Border Background="{ThemeResource AgGlassElevatedBrush}" BorderBrush="{ThemeResource AgBorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="14,12">
+                    <StackPanel Spacing="11">
+                        <TextBlock x:Name="LblGeneral" Text="Genel ve Görünüm" FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource AgAccentPrimaryBrush}" />
+
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock x:Name="LblLanguage" Text="Dil / Language" FontSize="11.5" Foreground="{ThemeResource AgTextSecondaryBrush}" />
+                                <ComboBox x:Name="CmbLanguage" HorizontalAlignment="Stretch" SelectionChanged="LiveSetting_Changed" DropDownOpened="ComboBox_DropDownOpened">
+                                    <ComboBoxItem Content="Türkçe (TR)" Tag="tr" />
+                                    <ComboBoxItem Content="English (EN)" Tag="en" />
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock x:Name="LblTheme" Text="Tema" FontSize="11.5" Foreground="{ThemeResource AgTextSecondaryBrush}" />
+                                <ComboBox x:Name="CmbTheme" HorizontalAlignment="Stretch" SelectionChanged="LiveSetting_Changed" DropDownOpened="ComboBox_DropDownOpened">
+                                    <ComboBoxItem x:Name="CmbThemeDark" Content="Koyu (Antigravity)" Tag="Dark" />
+                                    <ComboBoxItem x:Name="CmbThemeLight" Content="Beyaz (Antigravity)" Tag="Light" />
+                                    <ComboBoxItem x:Name="CmbThemeSystem" Content="Sistem" Tag="System" />
+                                    <ComboBoxItem x:Name="CmbThemeLiquidGlass" Content="Liquid Glass (Deneysel)" Tag="LiquidGlass" />
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock x:Name="LblPanelMode" Text="Panel Görünümü" FontSize="11.5" Foreground="{ThemeResource AgTextSecondaryBrush}" />
+                                <ComboBox x:Name="CmbPanelMode" HorizontalAlignment="Stretch" SelectionChanged="LiveSetting_Changed" DropDownOpened="ComboBox_DropDownOpened">
+                                    <ComboBoxItem x:Name="CmbModeBottomRight" Content="Sağ Alt Panel" Tag="BottomRight" />
+                                    <ComboBoxItem x:Name="CmbModeSpotlight" Content="macOS Spotlight Modu" Tag="Spotlight" />
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock x:Name="LblBackdropStyle" Text="Arka Plan Efekti" FontSize="11.5" Foreground="{ThemeResource AgTextSecondaryBrush}" />
+                                <ComboBox x:Name="CmbBackdropStyle" HorizontalAlignment="Stretch" SelectionChanged="LiveSetting_Changed" DropDownOpened="ComboBox_DropDownOpened">
+                                    <ComboBoxItem Content="Acrylic Cam (Win 11)" Tag="Acrylic" />
+                                    <ComboBoxItem Content="Mica Altı (Win 11)" Tag="Mica" />
+                                    <ComboBoxItem Content="Liquid Glass (Deneysel)" Tag="LiquidGlass" />
+                                    <ComboBoxItem Content="Opak Düz" Tag="Solid" />
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+
+                        <ToggleSwitch x:Name="TglTransparentMode" Header="Şeffaf Cam Modu (Windows 11 Acrylic / Mica)" Toggled="LiveToggle_Toggled" />
+                        <ToggleSwitch x:Name="TglAlwaysOnTop" Header="Her Zaman Üstte" Toggled="LiveToggle_Toggled" />
+                        <ToggleSwitch x:Name="TglStealthMode" Header="Ekran Paylaşımında Gizle (Zoom / Teams / OBS)" Toggled="LiveToggle_Toggled" />
+                        <ToggleSwitch x:Name="TglAnimations" Header="Alttan Açılıp Kapanan Akıcı Spring Animasyonu" Toggled="LiveToggle_Toggled" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 2. Automatic Hotkey Recorder & Capture -->
+                <Border Background="{ThemeResource AgGlassElevatedBrush}" BorderBrush="{ThemeResource AgBorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="14,12">
+                    <StackPanel Spacing="10">
+                        <Grid>
+                            <TextBlock x:Name="LblCapture" Text="Yakalama ve Otomatik Kısayollar" FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource AgAccentPrimaryBrush}" VerticalAlignment="Center" />
+                            <ToggleSwitch x:Name="TglHotkeysMaster" OnContent="Aktif" OffContent="Devre Dışı" HorizontalAlignment="Right" MinWidth="0" Toggled="TglHotkeysMaster_Toggled" />
+                        </Grid>
+
+                        <!-- Hotkey Recorder Rows -->
+                        <StackPanel x:Name="HotkeyRowsPanel" Spacing="6">
+                            <Border Background="{ThemeResource AgGlassSurfaceBrush}" BorderBrush="{ThemeResource AgBorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6">
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="LblHkCircle" Text="Daire / Kalemle Yakala" FontSize="12" Foreground="{ThemeResource AgTextPrimaryBrush}" VerticalAlignment="Center" />
+                                    <ToggleSwitch x:Name="TglHkCircle" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" VerticalAlignment="Center" />
+                                    <Button x:Name="BtnRecCircle" Grid.Column="2" Tag="Circle" Click="BtnRecordHotkey_Click" PreviewKeyDown="BtnRecordHotkey_PreviewKeyDown" MinWidth="128" Padding="10,4" CornerRadius="6" FontFamily="Consolas" FontSize="11.5" />
+                                </Grid>
+                            </Border>
+
+                            <Border Background="{ThemeResource AgGlassSurfaceBrush}" BorderBrush="{ThemeResource AgBorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6">
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="LblHkRect" Text="Dikdörtgen Seçim" FontSize="12" Foreground="{ThemeResource AgTextPrimaryBrush}" VerticalAlignment="Center" />
+                                    <ToggleSwitch x:Name="TglHkRect" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" VerticalAlignment="Center" />
+                                    <Button x:Name="BtnRecRect" Grid.Column="2" Tag="Rect" Click="BtnRecordHotkey_Click" PreviewKeyDown="BtnRecordHotkey_PreviewKeyDown" MinWidth="128" Padding="10,4" CornerRadius="6" FontFamily="Consolas" FontSize="11.5" />
+                                </Grid>
+                            </Border>
+
+                            <Border Background="{ThemeResource AgGlassSurfaceBrush}" BorderBrush="{ThemeResource AgBorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6">
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="LblHkWindow" Text="Aktif Pencere" FontSize="12" Foreground="{ThemeResource AgTextPrimaryBrush}" VerticalAlignment="Center" />
+                                    <ToggleSwitch x:Name="TglHkWindow" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" VerticalAlignment="Center" />
+                                    <Button x:Name="BtnRecWindow" Grid.Column="2" Tag="Window" Click="BtnRecordHotkey_Click" PreviewKeyDown="BtnRecordHotkey_PreviewKeyDown" MinWidth="128" Padding="10,4" CornerRadius="6" FontFamily="Consolas" FontSize="11.5" />
+                                </Grid>
+                            </Border>
+
+                            <Border Background="{ThemeResource AgGlassSurfaceBrush}" BorderBrush="{ThemeResource AgBorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6">
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="LblHkFull" Text="Tam Ekran" FontSize="12" Foreground="{ThemeResource AgTextPrimaryBrush}" VerticalAlignment="Center" />
+                                    <ToggleSwitch x:Name="TglHkFull" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" VerticalAlignment="Center" />
+                                    <Button x:Name="BtnRecFull" Grid.Column="2" Tag="Full" Click="BtnRecordHotkey_Click" PreviewKeyDown="BtnRecordHotkey_PreviewKeyDown" MinWidth="128" Padding="10,4" CornerRadius="6" FontFamily="Consolas" FontSize="11.5" />
+                                </Grid>
+                            </Border>
+
+                            <Border Background="{ThemeResource AgGlassSurfaceBrush}" BorderBrush="{ThemeResource AgBorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6">
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="LblHkToggle" Text="Paneli Aç / Kapat" FontSize="12" Foreground="{ThemeResource AgTextPrimaryBrush}" VerticalAlignment="Center" />
+                                    <ToggleSwitch x:Name="TglHkToggle" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" VerticalAlignment="Center" />
+                                    <Button x:Name="BtnRecToggle" Grid.Column="2" Tag="Toggle" Click="BtnRecordHotkey_Click" PreviewKeyDown="BtnRecordHotkey_PreviewKeyDown" MinWidth="128" Padding="10,4" CornerRadius="6" FontFamily="Consolas" FontSize="11.5" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock x:Name="LblDefaultCapture" Text="Varsayılan Yakalama Şekli" FontSize="11.5" Foreground="{ThemeResource AgTextSecondaryBrush}" />
+                            <ComboBox x:Name="CmbDefaultCapture" HorizontalAlignment="Stretch" DropDownOpened="ComboBox_DropDownOpened">
+                                <ComboBoxItem x:Name="CmbCapCircle" Content="Daire / Kalemle Çiz" Tag="Circle" />
+                                <ComboBoxItem x:Name="CmbCapRect" Content="Dikdörtgen Seç" Tag="Rectangle" />
+                                <ComboBoxItem x:Name="CmbCapWin" Content="Aktif Pencere" Tag="ActiveWindow" />
+                                <ComboBoxItem x:Name="CmbCapFull" Content="Tam Ekran" Tag="FullScreen" />
+                            </ComboBox>
+                        </StackPanel>
+
+                        <ToggleSwitch x:Name="TglGeminiStar" Header="İmleçte Beyaz Gölgeli Gemini Yıldızı" />
+
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Slider x:Name="SldQuality" Grid.Column="0" Header="JPEG %" Minimum="50" Maximum="100" StepFrequency="5" />
+                            <Slider x:Name="SldMaxDim" Grid.Column="1" Header="Max px" Minimum="800" Maximum="2400" StepFrequency="200" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 3. AI Providers (28 Nov 2026 Models) -->
+                <Border Background="{ThemeResource AgGlassElevatedBrush}" BorderBrush="{ThemeResource AgBorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="14,12">
+                    <StackPanel Spacing="10">
+                        <TextBlock x:Name="LblProviders" Text="Yapay Zeka Sağlayıcıları (Kasım 2026)" FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource AgAccentPrimaryBrush}" />
+
+                        <!-- Google AI Studio -->
+                        <Border Background="{ThemeResource AgGlassSurfaceBrush}" BorderBrush="{ThemeResource AgBorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10">
+                            <StackPanel Spacing="6">
+                                <Grid>
+                                    <TextBlock Text="Google AI Studio (Gemini 4 &amp; 3.x)" FontWeight="SemiBold" FontSize="12.5" Foreground="{ThemeResource AgTextPrimaryBrush}" VerticalAlignment="Center" />
+                                    <Button x:Name="BtnTestGoogle" Click="BtnTestGoogle_Click" Content="Test" Style="{StaticResource AgPillButtonStyle}" HorizontalAlignment="Right" />
+                                </Grid>
+                                <PasswordBox x:Name="TxtGoogleKey" Header="API Key" PlaceholderText="AIza..." />
+                                <TextBox x:Name="TxtGoogleModels" Header="Models (comma-separated)" PlaceholderText="gemini-4-hydrogen, gemini-4-neon, gemini-4-carbon, gemini-3.8-flash" />
+                                <TextBlock x:Name="TxtGoogleStatus" FontSize="11" Foreground="{ThemeResource AgTextSecondaryBrush}" Visibility="Collapsed" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Claude -->
+                        <Border Background="{ThemeResource AgGlassSurfaceBrush}" BorderBrush="{ThemeResource AgBorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10">
+                            <StackPanel Spacing="6">
+                                <Grid>
+                                    <TextBlock Text="Anthropic Claude (5.5 / Fable 5.2)" FontWeight="SemiBold" FontSize="12.5" Foreground="{ThemeResource AgTextPrimaryBrush}" VerticalAlignment="Center" />
+                                    <Button x:Name="BtnTestClaude" Click="BtnTestClaude_Click" Content="Test" Style="{StaticResource AgPillButtonStyle}" HorizontalAlignment="Right" />
+                                </Grid>
+                                <PasswordBox x:Name="TxtClaudeKey" Header="API Key" PlaceholderText="sk-ant-..." />
+                                <TextBox x:Name="TxtClaudeModels" Header="Models (comma-separated)" PlaceholderText="claude-sonnet-5-5, claude-opus-5-5, claude-haiku-5-5, claude-fable-5-2" />
+                                <TextBlock x:Name="TxtClaudeStatus" FontSize="11" Foreground="{ThemeResource AgTextSecondaryBrush}" Visibility="Collapsed" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- OpenCode / OpenAI -->
+                        <Border Background="{ThemeResource AgGlassSurfaceBrush}" BorderBrush="{ThemeResource AgBorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10">
+                            <StackPanel Spacing="6">
+                                <Grid>
+                                    <TextBlock Text="OpenCode / OpenAI (GPT-6.2)" FontWeight="SemiBold" FontSize="12.5" Foreground="{ThemeResource AgTextPrimaryBrush}" VerticalAlignment="Center" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                                        <Button x:Name="BtnFetchOpenCode" Click="BtnFetchOpenCode_Click" Content="Fetch" Style="{StaticResource AgPillButtonStyle}" />
+                                        <Button x:Name="BtnTestOpenCode" Click="BtnTestOpenCode_Click" Content="Test" Style="{StaticResource AgPillButtonStyle}" />
+                                    </StackPanel>
+                                </Grid>
+                                <TextBox x:Name="TxtOpenCodeUrl" Header="Base URL" PlaceholderText="https://opencode.ai/zen/v1" />
+                                <PasswordBox x:Name="TxtOpenCodeKey" Header="API Key" PlaceholderText="sk-..." />
+                                <TextBox x:Name="TxtOpenCodeModels" Header="Models (:text = no vision)" PlaceholderText="gpt-6.2-sol, gpt-6.2-astra, gpt-6.1-terra, gpt-oss-20b:text" />
+                                <TextBlock x:Name="TxtOpenCodeStatus" FontSize="11" Foreground="{ThemeResource AgTextSecondaryBrush}" Visibility="Collapsed" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Local AI -->
+                        <Border Background="{ThemeResource AgGlassSurfaceBrush}" BorderBrush="{ThemeResource AgBorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10">
+                            <StackPanel Spacing="6">
+                                <Grid>
+                                    <TextBlock Text="Local AI (Ollama / LM Studio)" FontWeight="SemiBold" FontSize="12.5" Foreground="{ThemeResource AgTextPrimaryBrush}" VerticalAlignment="Center" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                                        <Button x:Name="BtnFetchLocal" Click="BtnFetchLocal_Click" Content="Fetch" Style="{StaticResource AgPillButtonStyle}" />
+                                        <Button x:Name="BtnTestLocal" Click="BtnTestLocal_Click" Content="Test" Style="{StaticResource AgPillButtonStyle}" />
+                                    </StackPanel>
+                                </Grid>
+                                <TextBox x:Name="TxtLocalUrl" Header="Base URL" PlaceholderText="http://localhost:11434/v1" />
+                                <TextBox x:Name="TxtLocalModels" Header="Models (:text = no vision)" PlaceholderText="gemma3:4b, qwen3-vl:8b, gpt-oss-20b:text, qwen2.5-coder:7b:text" />
+                                <TextBlock x:Name="TxtLocalStatus" FontSize="11" Foreground="{ThemeResource AgTextSecondaryBrush}" Visibility="Collapsed" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- 4. Quick Prompts -->
+                <Border Background="{ThemeResource AgGlassElevatedBrush}" BorderBrush="{ThemeResource AgBorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="14,12">
+                    <StackPanel Spacing="8">
+                        <TextBlock x:Name="LblQuickPrompts" Text="Hızlı Komutlar" FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource AgAccentPrimaryBrush}" />
+                        <ItemsControl x:Name="QuickPromptsList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{ThemeResource AgGlassSurfaceBrush}" CornerRadius="6" Padding="8,5" Margin="0,2">
+                                        <Grid>
+                                            <TextBlock Text="{Binding TitleTr}" FontSize="12" Foreground="{ThemeResource AgTextPrimaryBrush}" VerticalAlignment="Center" />
+                                            <Button Tag="{Binding Id}" Click="BtnRemovePrompt_Click" Content="×" Style="{StaticResource AgIconButtonStyle}" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Grid ColumnSpacing="6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="TxtNewPromptTitle" Grid.Column="0" PlaceholderText="Başlık" />
+                            <TextBox x:Name="TxtNewPromptBody" Grid.Column="1" PlaceholderText="Komut metni..." />
+                            <Button x:Name="BtnAddPrompt" Grid.Column="2" Click="BtnAddPrompt_Click" Content="+" Style="{StaticResource AgAccentButtonStyle}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 5. Voice & Speech Mode (9MB TR/EN TTS Slot) -->
+                <Border Background="{ThemeResource AgGlassElevatedBrush}" BorderBrush="{ThemeResource AgBorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="14,12">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock x:Name="LblVoice" Text="Sesli Mod (9 MB TTS)" FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource AgAccentSecondaryBrush}" />
+                            <Border Background="{ThemeResource AgAccentSoftBgBrush}" BorderBrush="{ThemeResource AgAccentSoftBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="7,1">
+                                <TextBlock Text="Phase 2" FontSize="10" Foreground="{ThemeResource AgAccentCyanBrush}" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock x:Name="TxtVoiceDesc" Text="TR ve EN için hafif ~9 MB lokal TTS modelleri sonraki güncellemede bağlanacak." FontSize="11.5" Foreground="{ThemeResource AgTextSecondaryBrush}" TextWrapping="Wrap" />
+                        <TextBox x:Name="TxtTrVoicePath" Header="Türkçe ~9 MB TTS Model Yolu" PlaceholderText="models/tts-tr-9mb.onnx" />
+                        <TextBox x:Name="TxtEnVoicePath" Header="İngilizce ~9 MB TTS Model Yolu" PlaceholderText="models/tts-en-9mb.onnx" />
+                        <ToggleSwitch x:Name="TglAutoSpeak" Header="Yanıtları Otomatik Seslendir (Yakında)" IsEnabled="False" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 6. Performance & Diagnostics -->
+                <Border Background="{ThemeResource AgGlassElevatedBrush}" BorderBrush="{ThemeResource AgBorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="14,12">
+                    <StackPanel Spacing="8">
+                        <TextBlock x:Name="LblDiagnostics" Text="Performans ve Tanılama" FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource AgAccentPrimaryBrush}" />
+                        <TextBlock x:Name="TxtRamStats" Text="RAM: -- MB" FontSize="12" FontFamily="Consolas" Foreground="{ThemeResource AgSuccessTextBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button x:Name="BtnTrimRam" Click="BtnTrimRam_Click" Style="{StaticResource AgPillButtonStyle}">
+                                <TextBlock x:Name="TxtTrimRam" Text="Arka Plan RAM'i Temizle" />
+                            </Button>
+                            <Button x:Name="BtnOpenDataFolder" Click="BtnOpenDataFolder_Click" Style="{StaticResource AgPillButtonStyle}">
+                                <TextBlock x:Name="TxtOpenFolder" Text="Veri Klasörünü Aç" />
+                            </Button>
+                            <Button x:Name="BtnClearChats" Click="BtnClearChats_Click" Background="{ThemeResource AgDangerBgBrush}" BorderBrush="{ThemeResource AgDangerBorderBrush}" Foreground="{ThemeResource AgDangerTextBrush}" BorderThickness="1" CornerRadius="14" Padding="10,4" FontSize="11.5">
+                                <TextBlock x:Name="TxtClearChats" Text="Sohbetleri Sil" />
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Bottom path footer -->
+        <Border Grid.Row="2" Background="{ThemeResource AgGlassElevatedBrush}" BorderBrush="{ThemeResource AgBorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="14,7">
+            <TextBlock x:Name="TxtDataPathHint" FontSize="10.5" FontFamily="Consolas" Foreground="{ThemeResource AgTextMutedBrush}" TextTrimming="CharacterEllipsis" />
+        </Border>
+    </Grid>
+</UserControl>
