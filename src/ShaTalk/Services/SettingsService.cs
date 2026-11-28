@@ -52,7 +52,7 @@ public sealed class SettingsService
             // Fall back to fresh defaults if file is corrupted
         }
 
-        var fresh = new AppSettings { SettingsSchemaVersion = 2 };
+        var fresh = new AppSettings { SettingsSchemaVersion = 3 };
         Current = fresh;
         Save(fresh);
         return fresh;
@@ -105,6 +105,14 @@ public sealed class SettingsService
 
             s.HighlightCircleMask = false;
             s.SettingsSchemaVersion = 2;
+            changed = true;
+        }
+
+        // Migrate v0.1.2 default language to English ("en") once while preserving future user choices
+        if (s.SettingsSchemaVersion < 3)
+        {
+            s.Language = "en";
+            s.SettingsSchemaVersion = 3;
             changed = true;
         }
 

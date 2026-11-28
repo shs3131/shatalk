@@ -97,22 +97,22 @@
     </LinearGradientBrush>
 
     <!-- Experimental Liquid Glass Specular & Refractive Brushes -->
-    <LinearGradientBrush x:Key="AgLiquidBorderBrush" StartPoint="0,0" EndPoint="0.3,1">
-        <GradientStop Color="#88FFFFFF" Offset="0.0" />
-        <GradientStop Color="#2EFFFFFF" Offset="0.22" />
-        <GradientStop Color="#14FFFFFF" Offset="0.78" />
-        <GradientStop Color="#4538BDF8" Offset="1.0" />
+    <LinearGradientBrush x:Key="AgLiquidBorderBrush" StartPoint="0,0" EndPoint="0.35,1">
+        <GradientStop Color="#96FFFFFF" Offset="0.0" />
+        <GradientStop Color="#36FFFFFF" Offset="0.24" />
+        <GradientStop Color="#16FFFFFF" Offset="0.76" />
+        <GradientStop Color="#5238BDF8" Offset="1.0" />
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="AgLiquidWindowSheenBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#22FFFFFF" Offset="0.0" />
-        <GradientStop Color="#0D141D32" Offset="0.48" />
-        <GradientStop Color="#1E38BDF8" Offset="1.0" />
+        <GradientStop Color="#72101522" Offset="0.0" />
+        <GradientStop Color="#5E0E1320" Offset="0.48" />
+        <GradientStop Color="#6A142138" Offset="1.0" />
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="AgLiquidTopSpecularBrush" StartPoint="0,0" EndPoint="1,0">
         <GradientStop Color="#00FFFFFF" Offset="0.0" />
-        <GradientStop Color="#B8FFFFFF" Offset="0.5" />
+        <GradientStop Color="#C4FFFFFF" Offset="0.5" />
         <GradientStop Color="#00FFFFFF" Offset="1.0" />
     </LinearGradientBrush>
 
@@ -121,10 +121,10 @@
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Foreground" Value="{ThemeResource AgTextSecondaryBrush}" />
-        <Setter Property="Padding" Value="6" />
-        <Setter Property="MinWidth" Value="28" />
-        <Setter Property="MinHeight" Value="28" />
-        <Setter Property="CornerRadius" Value="7" />
+        <Setter Property="Padding" Value="5" />
+        <Setter Property="MinWidth" Value="26" />
+        <Setter Property="MinHeight" Value="26" />
+        <Setter Property="CornerRadius" Value="10" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -169,8 +169,8 @@
         <Setter Property="BorderBrush" Value="{ThemeResource AgBorderSubtleBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Foreground" Value="{ThemeResource AgTextPrimaryBrush}" />
-        <Setter Property="Padding" Value="10,4" />
-        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="11,5" />
+        <Setter Property="CornerRadius" Value="18" />
         <Setter Property="FontSize" Value="11.5" />
         <Setter Property="FontFamily" Value="Segoe UI Variable Text" />
         <Setter Property="Template">
@@ -217,8 +217,8 @@
         <Setter Property="BorderBrush" Value="{ThemeResource AgAccentPrimaryBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Foreground" Value="#FFFFFF" />
-        <Setter Property="Padding" Value="12,5" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="13,6" />
+        <Setter Property="CornerRadius" Value="12" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="FontFamily" Value="Segoe UI Variable Text" />

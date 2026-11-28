@@ -16,6 +16,12 @@ using Windows.UI.Core;
 
 namespace ShaTalk.Views;
 
+public sealed class QuickPromptListItem
+{
+    public string Id { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+}
+
 public sealed partial class SettingsView : UserControl
 {
     private SettingsService? _settingsService;
@@ -106,8 +112,7 @@ public sealed partial class SettingsView : UserControl
                 TxtLocalModels.Text = FormatModelsList(l.Models);
             }
 
-            QuickPromptsList.ItemsSource = null;
-            QuickPromptsList.ItemsSource = s.QuickPrompts.ToList();
+            RefreshQuickPromptsList();
 
             TxtTrVoicePath.Text = s.VoiceTts.TurkishModelPath;
             TxtEnVoicePath.Text = s.VoiceTts.EnglishModelPath;
@@ -136,6 +141,7 @@ public sealed partial class SettingsView : UserControl
         CmbThemeLight.Content = _loc["ThemeLight"];
         CmbThemeSystem.Content = _loc["ThemeSystem"];
         CmbThemeLiquidGlass.Content = _loc["ThemeLiquidGlass"];
+        CmbThemeHlslGlass.Content = _loc["ThemeHlslGlass"];
         LblPanelMode.Text = _loc["PanelPosition"];
         CmbModeBottomRight.Content = _loc["CompactMode"];
         CmbModeSpotlight.Content = _loc["SpotlightMode"];
@@ -144,6 +150,21 @@ public sealed partial class SettingsView : UserControl
         TglAlwaysOnTop.Header = _loc["AlwaysOnTop"];
         TglStealthMode.Header = _loc["StealthMode"];
         TglAnimations.Header = _loc["SmoothAnimations"];
+
+        string onTxt = _loc["ToggleOn"];
+        string offTxt = _loc["ToggleOff"];
+        TglTransparentMode.OnContent = onTxt;
+        TglTransparentMode.OffContent = offTxt;
+        TglAlwaysOnTop.OnContent = onTxt;
+        TglAlwaysOnTop.OffContent = offTxt;
+        TglStealthMode.OnContent = onTxt;
+        TglStealthMode.OffContent = offTxt;
+        TglAnimations.OnContent = onTxt;
+        TglAnimations.OffContent = offTxt;
+        TglGeminiStar.OnContent = onTxt;
+        TglGeminiStar.OffContent = offTxt;
+        TglAutoSpeak.OnContent = onTxt;
+        TglAutoSpeak.OffContent = offTxt;
 
         LblCapture.Text = _loc["SettingsCapture"];
         TglHotkeysMaster.OnContent = _loc["HotkeysMaster"];
@@ -180,20 +201,44 @@ public sealed partial class SettingsView : UserControl
     private void LiveSetting_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (_isLoading) return;
-        if (ReferenceEquals(sender, CmbTheme) && string.Equals(GetComboTag(CmbTheme), "LiquidGlass", StringComparison.OrdinalIgnoreCase))
+        if (ReferenceEquals(sender, CmbTheme))
         {
-            _isLoading = true;
-            TglTransparentMode.IsOn = true;
-            SelectComboTag(CmbBackdropStyle, "LiquidGlass");
-            _isLoading = false;
+            string? tag = GetComboTag(CmbTheme);
+            if (string.Equals(tag, "LiquidGlass", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(tag, "HlslGlass", StringComparison.OrdinalIgnoreCase))
+            {
+                _isLoading = true;
+                TglTransparentMode.IsOn = true;
+                SelectComboTag(CmbBackdropStyle, tag!);
+                _isLoading = false;
+            }
+            else if (string.Equals(GetComboTag(CmbBackdropStyle), "LiquidGlass", StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(GetComboTag(CmbBackdropStyle), "HlslGlass", StringComparison.OrdinalIgnoreCase))
+            {
+                _isLoading = true;
+                SelectComboTag(CmbBackdropStyle, "Acrylic");
+                _isLoading = false;
+            }
         }
         SaveWorkingToDisk();
+        if (ReferenceEquals(sender, CmbLanguage) && _loc != null && _workingSettings != null)
+        {
+            _loc.CurrentLanguage = _workingSettings.Language;
+            ApplyLocalization();
+            RefreshQuickPromptsList();
+        }
     }
 
     private void LiveToggle_Toggled(object sender, RoutedEventArgs e)
     {
         if (_isLoading) return;
         SaveWorkingToDisk();
+        if (ReferenceEquals(sender, CmbLanguage) && _loc != null && _workingSettings != null)
+        {
+            _loc.CurrentLanguage = _workingSettings.Language;
+            ApplyLocalization();
+            RefreshQuickPromptsList();
+        }
     }
 
     private void ComboBox_DropDownOpened(object? sender, object e)
@@ -275,6 +320,12 @@ public sealed partial class SettingsView : UserControl
         }
         _recordingButton = null;
         SaveWorkingToDisk();
+        if (ReferenceEquals(sender, CmbLanguage) && _loc != null && _workingSettings != null)
+        {
+            _loc.CurrentLanguage = _workingSettings.Language;
+            ApplyLocalization();
+            RefreshQuickPromptsList();
+        }
     }
 
     private void RestoreButtonCombo(Button btn)
@@ -299,7 +350,7 @@ public sealed partial class SettingsView : UserControl
         if (_settingsService == null || _workingSettings == null) return;
 
         AppSettings s = _workingSettings;
-        s.Language = GetComboTag(CmbLanguage) ?? "tr";
+        s.Language = GetComboTag(CmbLanguage) ?? "en";
         s.Theme = GetComboTag(CmbTheme) ?? "Dark";
         s.TransparentMode = TglTransparentMode.IsOn;
         s.BackdropStyle = GetComboTag(CmbBackdropStyle) ?? "Acrylic";
@@ -470,18 +521,38 @@ public sealed partial class SettingsView : UserControl
         TxtNewPromptTitle.Text = string.Empty;
         TxtNewPromptBody.Text = string.Empty;
 
-        QuickPromptsList.ItemsSource = null;
-        QuickPromptsList.ItemsSource = _workingSettings.QuickPrompts.ToList();
+        RefreshQuickPromptsList();
         SaveWorkingToDisk();
+        if (ReferenceEquals(sender, CmbLanguage) && _loc != null && _workingSettings != null)
+        {
+            _loc.CurrentLanguage = _workingSettings.Language;
+            ApplyLocalization();
+            RefreshQuickPromptsList();
+        }
     }
 
     private void BtnRemovePrompt_Click(object sender, RoutedEventArgs e)
     {
         if (_workingSettings == null || sender is not Button btn || btn.Tag is not string id) return;
         _workingSettings.QuickPrompts.RemoveAll(p => p.Id == id);
-        QuickPromptsList.ItemsSource = null;
-        QuickPromptsList.ItemsSource = _workingSettings.QuickPrompts.ToList();
+        RefreshQuickPromptsList();
         SaveWorkingToDisk();
+        if (ReferenceEquals(sender, CmbLanguage) && _loc != null && _workingSettings != null)
+        {
+            _loc.CurrentLanguage = _workingSettings.Language;
+            ApplyLocalization();
+            RefreshQuickPromptsList();
+        }
+    }
+
+    private void RefreshQuickPromptsList()
+    {
+        if (_workingSettings == null) return;
+        string lang = _loc?.CurrentLanguage ?? _workingSettings.Language ?? "en";
+        QuickPromptsList.ItemsSource = null;
+        QuickPromptsList.ItemsSource = _workingSettings.QuickPrompts
+            .Select(p => new QuickPromptListItem { Id = p.Id, Title = p.GetTitle(lang) })
+            .ToList();
     }
 
     private void BtnOpenDataFolder_Click(object sender, RoutedEventArgs e)

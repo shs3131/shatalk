@@ -6,7 +6,7 @@ namespace ShaTalk.Services;
 
 public sealed class LocalizationService : INotifyPropertyChanged
 {
-    private string _language = "tr";
+    private string _language = "en";
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public event EventHandler? LanguageChanged;
@@ -103,6 +103,7 @@ public sealed class LocalizationService : INotifyPropertyChanged
         ["ThemeLight"] = "Beyaz (Antigravity)",
         ["ThemeSystem"] = "Sistem",
         ["ThemeLiquidGlass"] = "Liquid Glass (Deneysel)",
+        ["ThemeHlslGlass"] = "HLSL Liquid Glass (Deneysel)",
         ["StealthMode"] = "Ekran Paylaşımında Gizle (Zoom / Teams / OBS)",
         ["CopyCode"] = "Kodu Kopyala",
         ["PanelPosition"] = "Panel Görünümü",
@@ -142,6 +143,8 @@ public sealed class LocalizationService : INotifyPropertyChanged
         ["HotkeysMaster"] = "Global Kısayolları Etkinleştir",
         ["PressKeysHint"] = "Tuşa basın... (Esc)",
         ["Disabled"] = "Devre Dışı",
+        ["ToggleOn"] = "Açık",
+        ["ToggleOff"] = "Kapalı",
         ["TrayShowHide"] = "ShaTalk'ı Aç / Gizle",
         ["TraySwitchLayout"] = "Görünüm: Sağ Alt ↔ Spotlight",
         ["TrayExit"] = "Çıkış (Tamamen Kapat)",
@@ -213,6 +216,7 @@ public sealed class LocalizationService : INotifyPropertyChanged
         ["ThemeLight"] = "Light (Antigravity)",
         ["ThemeSystem"] = "System",
         ["ThemeLiquidGlass"] = "Liquid Glass (Experimental)",
+        ["ThemeHlslGlass"] = "HLSL Liquid Glass (Experimental)",
         ["StealthMode"] = "Hide from Screen Share (Zoom / Teams / OBS)",
         ["CopyCode"] = "Copy Code",
         ["PanelPosition"] = "Panel Layout",
@@ -252,6 +256,8 @@ public sealed class LocalizationService : INotifyPropertyChanged
         ["HotkeysMaster"] = "Enable Global Hotkeys",
         ["PressKeysHint"] = "Press keys... (Esc)",
         ["Disabled"] = "Disabled",
+        ["ToggleOn"] = "On",
+        ["ToggleOff"] = "Off",
         ["TrayShowHide"] = "Show / Hide ShaTalk",
         ["TraySwitchLayout"] = "Layout: Bottom-Right ↔ Spotlight",
         ["TrayExit"] = "Exit ShaTalk",

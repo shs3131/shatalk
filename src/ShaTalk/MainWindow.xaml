@@ -12,15 +12,55 @@
         Drop="RootThemeGrid_Drop"
         Background="{ThemeResource AgGlassBgPrimaryBrush}"
         BorderBrush="{ThemeResource AgBorderSubtleBrush}"
-        BorderThickness="1">
+        BorderThickness="1"
+        CornerRadius="16">
+
+        <!-- Offscreen Demo Backdrop Surface (collapsed in live mode so DesktopAcrylic/Mica shines through) -->
+        <Border x:Name="DemoBackdropWall" IsHitTestVisible="False" Visibility="Collapsed" />
+
+        <!-- Ambient Refraction Aurora Canvas for Liquid Glass Engines -->
+        <Grid x:Name="GlassAmbientLayer" IsHitTestVisible="False" Visibility="Collapsed">
+            <Ellipse
+                Width="340"
+                Height="260"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Margin="-70,-60,0,0"
+                Opacity="0.48">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#994E8DF5" Offset="0.0" />
+                        <GradientStop Color="#4438BDF8" Offset="0.52" />
+                        <GradientStop Color="#0038BDF8" Offset="1.0" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+            <Ellipse
+                Width="320"
+                Height="250"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Margin="0,0,-65,-55"
+                Opacity="0.45">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#997C6BF5" Offset="0.0" />
+                        <GradientStop Color="#4438BDF8" Offset="0.55" />
+                        <GradientStop Color="#007C6BF5" Offset="1.0" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+        </Grid>
 
         <!-- Specular Top Catchlight for Experimental Liquid Glass -->
         <Rectangle
             x:Name="LiquidTopCatchlight"
-            Height="1"
+            Height="1.5"
             VerticalAlignment="Top"
             HorizontalAlignment="Stretch"
-            Margin="18,0"
+            Margin="22,0"
+            RadiusX="1"
+            RadiusY="1"
             Fill="{StaticResource AgLiquidTopSpecularBrush}"
             IsHitTestVisible="False"
             Canvas.ZIndex="10"
@@ -57,7 +97,7 @@
                         HorizontalAlignment="Stretch">
                         <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
                             <FontIcon Glyph="&#xE710;" FontSize="12" />
-                            <TextBlock x:Name="TxtNewChatBtn" Text="Yeni Sohbet" />
+                            <TextBlock x:Name="TxtNewChatBtn" Text="New Chat" />
                         </StackPanel>
                     </Button>
 
@@ -65,11 +105,12 @@
                         x:Name="TxtSearchChats"
                         Grid.Row="1"
                         TextChanged="TxtSearchChats_TextChanged"
-                        PlaceholderText="Sohbetlerde ara..."
+                        PlaceholderText="Search chats..."
+                        CornerRadius="12"
                         FontSize="12" />
 
                     <ScrollViewer Grid.Row="2">
-                        <StackPanel x:Name="ChatHistoryStack" Spacing="4" />
+                        <StackPanel x:Name="ChatHistoryStack" Spacing="5" />
                     </ScrollViewer>
 
                     <Border
@@ -77,8 +118,8 @@
                         Background="{ThemeResource AgGlassSurfaceBrush}"
                         BorderBrush="{ThemeResource AgBorderSubtleBrush}"
                         BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="9,6">
+                        CornerRadius="14"
+                        Padding="10,7">
                         <StackPanel Spacing="2">
                             <TextBlock
                                 x:Name="TxtSidebarRam"
@@ -88,7 +129,7 @@
                                 Foreground="{ThemeResource AgSuccessTextBrush}" />
                             <TextBlock
                                 x:Name="TxtSidebarVoiceBadge"
-                                Text="Voice TTS (9 MB) • Yakında"
+                                Text="Voice TTS (9 MB) • Coming Soon"
                                 FontSize="10"
                                 Foreground="{ThemeResource AgTextMutedBrush}" />
                         </StackPanel>
@@ -109,13 +150,15 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <!-- 0. Windows 11 Fluent Header Bar -->
+                    <!-- 0. Windows 11 Fluent / Liquid Glass Header Bar -->
                     <Border
                         x:Name="HeaderBarBorder"
                         Grid.Row="0"
+                        Margin="10,10,10,0"
                         Background="{ThemeResource AgGlassElevatedBrush}"
                         BorderBrush="{ThemeResource AgBorderSubtleBrush}"
-                        BorderThickness="0,0,0,1"
+                        BorderThickness="1"
+                        CornerRadius="16"
                         Padding="10,7">
                         <Grid ColumnSpacing="5">
                             <Grid.ColumnDefinitions>
@@ -125,7 +168,7 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                <Button x:Name="BtnHamburger" Click="BtnHamburger_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Sohbetler">
+                                <Button x:Name="BtnHamburger" Click="BtnHamburger_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Chat History">
                                     <FontIcon Glyph="&#xE700;" FontSize="13" />
                                 </Button>
 
@@ -157,9 +200,9 @@
                                 Background="{ThemeResource AgGlassSurfaceBrush}"
                                 BorderBrush="{ThemeResource AgBorderSubtleBrush}"
                                 BorderThickness="1"
-                                CornerRadius="14"
-                                Padding="9,4"
-                                MaxWidth="180">
+                                CornerRadius="18"
+                                Padding="10,4"
+                                MaxWidth="215">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <Ellipse x:Name="ModelVisionDot" Width="6" Height="6" Fill="{ThemeResource AgSuccessTextBrush}" VerticalAlignment="Center" />
                                     <TextBlock
@@ -176,25 +219,25 @@
 
                             <!-- Right Quick Actions -->
                             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
-                                <Button x:Name="BtnQuickCapture" Click="BtnQuickCapture_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Ekran Yakala">
+                                <Button x:Name="BtnQuickCapture" Click="BtnQuickCapture_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Capture Screen">
                                     <FontIcon Glyph="&#xE722;" FontSize="13" Foreground="{ThemeResource AgAccentPrimaryBrush}" />
                                 </Button>
-                                <Button x:Name="BtnCaptureShapes" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Yakalama Şekli">
+                                <Button x:Name="BtnCaptureShapes" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Capture Shape">
                                     <FontIcon Glyph="&#xE70D;" FontSize="10" />
                                 </Button>
-                                <Button x:Name="BtnStealthToggle" Click="BtnStealthToggle_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Ekran Paylaşımında Gizle">
+                                <Button x:Name="BtnStealthToggle" Click="BtnStealthToggle_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Hide from Screen Share">
                                     <FontIcon x:Name="IconStealthToggle" Glyph="&#xE890;" FontSize="12.5" />
                                 </Button>
-                                <Button x:Name="BtnLayoutToggle" Click="BtnLayoutToggle_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Spotlight / Sağ Alt">
+                                <Button x:Name="BtnLayoutToggle" Click="BtnLayoutToggle_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Spotlight / Bottom-Right">
                                     <FontIcon x:Name="IconLayoutToggle" Glyph="&#xE740;" FontSize="12.5" />
                                 </Button>
-                                <Button x:Name="BtnThemeToggle" Click="BtnThemeToggle_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Tema (Koyu / Beyaz / Liquid Glass)">
+                                <Button x:Name="BtnThemeToggle" Click="BtnThemeToggle_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Theme (Dark / Light / Liquid Glass / HLSL Glass)">
                                     <FontIcon x:Name="IconThemeToggle" Glyph="&#xE706;" FontSize="12.5" />
                                 </Button>
-                                <Button x:Name="BtnSettings" Click="BtnSettings_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Ayarlar">
+                                <Button x:Name="BtnSettings" Click="BtnSettings_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Settings">
                                     <FontIcon Glyph="&#xE713;" FontSize="12.5" />
                                 </Button>
-                                <Button x:Name="BtnMinimize" Click="BtnMinimize_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Tray'e Küçült">
+                                <Button x:Name="BtnMinimize" Click="BtnMinimize_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Minimize to Tray">
                                     <FontIcon Glyph="&#xE921;" FontSize="11" />
                                 </Button>
                             </StackPanel>
@@ -209,14 +252,14 @@
                         Background="{ThemeResource AgDangerBgBrush}"
                         BorderBrush="{ThemeResource AgDangerBorderBrush}"
                         BorderThickness="1"
-                        CornerRadius="10"
-                        Padding="11,8"
+                        CornerRadius="14"
+                        Padding="12,9"
                         Visibility="Collapsed">
                         <StackPanel Spacing="6">
                             <Grid>
                                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                     <FontIcon Glyph="&#xE7BA;" FontSize="13" Foreground="{ThemeResource AgDangerTextBrush}" />
-                                    <TextBlock x:Name="TxtQuotaTitle" Text="Kota veya Hız Sınırına Takıldı" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource AgDangerTextBrush}" />
+                                    <TextBlock x:Name="TxtQuotaTitle" Text="Quota or Rate Limit Reached" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource AgDangerTextBrush}" />
                                 </StackPanel>
                                 <Button x:Name="BtnDismissQuota" Click="BtnDismissQuota_Click" Content="×" Style="{StaticResource AgIconButtonStyle}" HorizontalAlignment="Right" Padding="2" MinWidth="22" MinHeight="22" />
                             </Grid>
@@ -235,13 +278,13 @@
                         Background="{ThemeResource AgWarningBgBrush}"
                         BorderBrush="{ThemeResource AgWarningBorderBrush}"
                         BorderThickness="1"
-                        CornerRadius="10"
-                        Padding="11,8"
+                        CornerRadius="14"
+                        Padding="12,9"
                         Visibility="Collapsed">
                         <StackPanel Spacing="6">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon Glyph="&#xE946;" FontSize="13" Foreground="{ThemeResource AgWarningTextBrush}" />
-                                <TextBlock x:Name="TxtVisionTitle" Text="Seçili model görsel desteklemiyor" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource AgWarningTextBrush}" />
+                                <TextBlock x:Name="TxtVisionTitle" Text="Selected model does not support images" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource AgWarningTextBrush}" />
                             </StackPanel>
                             <TextBlock x:Name="TxtVisionDesc" FontSize="11" Foreground="{ThemeResource AgTextPrimaryBrush}" TextWrapping="Wrap" />
                             <ScrollViewer HorizontalScrollBarVisibility="Auto" HorizontalScrollMode="Enabled" VerticalScrollBarVisibility="Disabled" VerticalScrollMode="Disabled">
@@ -268,7 +311,7 @@
                                 </Grid>
                                 <TextBlock
                                     x:Name="TxtEmptyTitle"
-                                    Text="Ekranını paylaş, anında konuş"
+                                    Text="Share your screen, talk instantly"
                                     FontSize="15.5"
                                     FontFamily="Segoe UI Variable Display"
                                     FontWeight="SemiBold"
@@ -277,19 +320,19 @@
                                     TextAlignment="Center" />
                                 <TextBlock
                                     x:Name="TxtEmptySubtitle"
-                                    Text="Kalemle çizdiğin alan otomatik tertemiz kutuya alınır. Birden fazla görsel ekle veya sürükle-bırak."
+                                    Text="Use your hotkey to summon the shadowed white Gemini star cursor—circle an area, box a snippet, or grab the full screen."
                                     FontSize="11.5"
                                     Foreground="{ThemeResource AgTextSecondaryBrush}"
                                     TextWrapping="Wrap"
                                     TextAlignment="Center" />
                                 <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" Margin="0,4,0,0">
-                                    <Button Click="BtnQuickCapture_Click" Style="{StaticResource AgPillButtonStyle}" CornerRadius="8">
-                                        <TextBlock x:Name="TxtHintCircle" Text="Alt+S • Kalem" FontSize="10.5" FontFamily="Consolas" Foreground="{ThemeResource AgAccentCyanBrush}" />
+                                    <Button Click="BtnQuickCapture_Click" Style="{StaticResource AgPillButtonStyle}" CornerRadius="14">
+                                        <TextBlock x:Name="TxtHintCircle" Text="Alt+S • Circle / Pen" FontSize="10.5" FontFamily="Consolas" Foreground="{ThemeResource AgAccentCyanBrush}" />
                                     </Button>
-                                    <Button Click="BtnHintRect_Click" Style="{StaticResource AgPillButtonStyle}" CornerRadius="8">
-                                        <TextBlock x:Name="TxtHintRect" Text="Alt+R • Kutu" FontSize="10.5" FontFamily="Consolas" Foreground="{ThemeResource AgAccentPrimaryBrush}" />
+                                    <Button Click="BtnHintRect_Click" Style="{StaticResource AgPillButtonStyle}" CornerRadius="14">
+                                        <TextBlock x:Name="TxtHintRect" Text="Alt+R • Rectangle" FontSize="10.5" FontFamily="Consolas" Foreground="{ThemeResource AgAccentPrimaryBrush}" />
                                     </Button>
-                                    <Border Background="{ThemeResource AgGlassSurfaceBrush}" BorderBrush="{ThemeResource AgBorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="8,4">
+                                    <Border Background="{ThemeResource AgGlassSurfaceBrush}" BorderBrush="{ThemeResource AgBorderSubtleBrush}" BorderThickness="1" CornerRadius="14" Padding="10,5">
                                         <TextBlock x:Name="TxtHintToggle" Text="Alt+Space" FontSize="10.5" FontFamily="Consolas" Foreground="{ThemeResource AgTextSecondaryBrush}" />
                                     </Border>
                                 </StackPanel>
@@ -332,9 +375,9 @@
                         Background="{ThemeResource AgGlassElevatedBrush}"
                         BorderBrush="{ThemeResource AgBorderBrush}"
                         BorderThickness="1"
-                        CornerRadius="13"
-                        Padding="10,7">
-                        <Grid RowSpacing="5">
+                        CornerRadius="20"
+                        Padding="12,9">
+                        <Grid RowSpacing="6">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
@@ -343,9 +386,9 @@
                             <Rectangle
                                 x:Name="ComposerSpecularLine"
                                 Grid.Row="0"
-                                Height="1"
+                                Height="1.5"
                                 VerticalAlignment="Top"
-                                Margin="8,-7,8,0"
+                                Margin="14,-9,14,0"
                                 Fill="{StaticResource AgLiquidTopSpecularBrush}"
                                 IsHitTestVisible="False"
                                 Visibility="Collapsed" />
@@ -362,17 +405,17 @@
                                 FontFamily="Segoe UI Variable Text"
                                 KeyDown="TxtPromptInput_KeyDown"
                                 Paste="TxtPromptInput_Paste"
-                                PlaceholderText="Ekran paylaş, soru sor veya görsel yapıştır/sürükle..." />
+                                PlaceholderText="Share screen, ask a question, or press Ctrl+V to paste image..." />
 
                             <Grid Grid.Row="1">
                                 <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                    <Button x:Name="BtnAttachFile" Click="BtnAttachFile_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Görsel Ekle (2-3+)">
+                                    <Button x:Name="BtnAttachFile" Click="BtnAttachFile_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Attach Images (2-3+)">
                                         <FontIcon Glyph="&#xE91B;" FontSize="13" />
                                     </Button>
-                                    <Button x:Name="BtnCaptureInline" Click="BtnQuickCapture_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Ekran Yakala">
+                                    <Button x:Name="BtnCaptureInline" Click="BtnQuickCapture_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Capture Screen">
                                         <FontIcon Glyph="&#xE76D;" FontSize="13" Foreground="{ThemeResource AgAccentCyanBrush}" />
                                     </Button>
-                                    <Button x:Name="BtnVoiceStub" Click="BtnVoiceStub_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Sesli Mod (9MB TTS Yakında)">
+                                    <Button x:Name="BtnVoiceStub" Click="BtnVoiceStub_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Voice Mode (9MB TTS Soon)">
                                         <FontIcon Glyph="&#xE720;" FontSize="12.5" Foreground="{ThemeResource AgTextMutedBrush}" />
                                     </Button>
                                 </StackPanel>
@@ -388,10 +431,11 @@
                                         x:Name="BtnSendOrStop"
                                         Click="BtnSendOrStop_Click"
                                         Style="{StaticResource AgAccentButtonStyle}"
-                                        Padding="13,5">
+                                        CornerRadius="14"
+                                        Padding="14,6">
                                         <StackPanel Orientation="Horizontal" Spacing="5">
                                             <FontIcon x:Name="IconSendOrStop" Glyph="&#xE724;" FontSize="11.5" />
-                                            <TextBlock x:Name="TxtSendOrStop" Text="Gönder" FontSize="11.5" />
+                                            <TextBlock x:Name="TxtSendOrStop" Text="Send" FontSize="11.5" />
                                         </StackPanel>
                                     </Button>
                                 </StackPanel>

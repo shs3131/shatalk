@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.WindowsRuntime;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -50,8 +52,8 @@ public sealed partial class MainWindow : Window
 
     private DesktopAcrylicBackdrop? _acrylicBackdrop;
     private MicaBackdrop? _micaBackdrop;
-    private LiquidGlassBackdrop? _liquidGlassBackdrop;
     private string _activeBackdropKey = string.Empty;
+    private string _lastLuckyGlassDiagnostic = "none";
 
     private List<ChatSession> _sessions = new();
     private ChatSession _activeSession = new();
@@ -223,22 +225,22 @@ public sealed partial class MainWindow : Window
     {
         AppSettings s = _settingsService.Current;
         bool isDark = ResolveIsDarkTheme(s);
-        bool isLiquidGlass = string.Equals(s.Theme, "LiquidGlass", StringComparison.OrdinalIgnoreCase) ||
-                             string.Equals(s.BackdropStyle, "LiquidGlass", StringComparison.OrdinalIgnoreCase);
+        string glassMode = ResolveGlassMode(s);
+        bool isAnyLiquidGlass = glassMode is "LiquidGlass" or "HlslGlass";
 
         ElementTheme targetTheme = isDark ? ElementTheme.Dark : ElementTheme.Light;
         RootThemeGrid.RequestedTheme = targetTheme;
         SettingsPanel.RequestedTheme = targetTheme;
         Win32InteropHelper.ApplyRoundedCornersAndTheme(_hwnd, isDark);
 
-        ApplyBackdropMaterial(s, isDark, isLiquidGlass);
+        ApplyBackdropMaterial(s, isDark, glassMode);
 
         // Stealth mode (exclude from Zoom / Teams / OBS screen shares)
         Win32InteropHelper.SetScreenShareExclusion(_hwnd, s.ExcludeFromScreenShare);
         IconStealthToggle.Glyph = s.ExcludeFromScreenShare ? "\uED1A" : "\uE890";
         IconStealthToggle.Foreground = GetThemeBrush(s.ExcludeFromScreenShare ? "AgAccentCyanBrush" : "AgTextSecondaryBrush");
 
-        IconThemeToggle.Glyph = isLiquidGlass ? "\uE734" : (isDark ? "\uE706" : "\uE708");
+        IconThemeToggle.Glyph = isAnyLiquidGlass ? "\uE734" : (isDark ? "\uE706" : "\uE708");
         IconLayoutToggle.Glyph = s.PanelMode == PanelLayoutMode.Spotlight ? "\uE8A7" : "\uE740";
 
         if (_appWindow?.Presenter is OverlappedPresenter presenter)
@@ -255,33 +257,45 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void ApplyBackdropMaterial(AppSettings s, bool isDark, bool isLiquidGlass)
+    private static string ResolveGlassMode(AppSettings s)
     {
-        string desiredMode;
-        if (isLiquidGlass)
-            desiredMode = "LiquidGlass";
-        else if (!s.TransparentMode || string.Equals(s.BackdropStyle, "Solid", StringComparison.OrdinalIgnoreCase))
-            desiredMode = "Solid";
-        else if (string.Equals(s.BackdropStyle, "Mica", StringComparison.OrdinalIgnoreCase))
-            desiredMode = "Mica";
-        else
-            desiredMode = "Acrylic";
+        if (string.Equals(s.Theme, "HlslGlass", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(s.BackdropStyle, "HlslGlass", StringComparison.OrdinalIgnoreCase))
+            return "HlslGlass";
 
-        if (_activeBackdropKey != desiredMode)
+        if (string.Equals(s.Theme, "LiquidGlass", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(s.BackdropStyle, "LiquidGlass", StringComparison.OrdinalIgnoreCase))
+            return "LiquidGlass";
+
+        if (!s.TransparentMode || string.Equals(s.BackdropStyle, "Solid", StringComparison.OrdinalIgnoreCase))
+            return "Solid";
+
+        if (string.Equals(s.BackdropStyle, "Mica", StringComparison.OrdinalIgnoreCase))
+            return "Mica";
+
+        return "Acrylic";
+    }
+
+    private void ApplyBackdropMaterial(AppSettings s, bool isDark, string desiredMode)
+    {
+        bool useAcrylicForWindow = desiredMode is "LiquidGlass" or "HlslGlass" or "Acrylic";
+        string windowBackdropKey = desiredMode switch
+        {
+            "Mica" => "Mica",
+            "Solid" => "Solid",
+            _ => "Acrylic"
+        };
+
+        if (_activeBackdropKey != windowBackdropKey)
         {
             try
             {
-                if (desiredMode == "LiquidGlass" && DesktopAcrylicController.IsSupported())
-                {
-                    _liquidGlassBackdrop ??= new LiquidGlassBackdrop();
-                    SystemBackdrop = _liquidGlassBackdrop;
-                }
-                else if (desiredMode == "Mica" && MicaController.IsSupported())
+                if (windowBackdropKey == "Mica" && MicaController.IsSupported())
                 {
                     _micaBackdrop ??= new MicaBackdrop();
                     SystemBackdrop = _micaBackdrop;
                 }
-                else if (desiredMode == "Acrylic" && DesktopAcrylicController.IsSupported())
+                else if (useAcrylicForWindow && DesktopAcrylicController.IsSupported())
                 {
                     _acrylicBackdrop ??= new DesktopAcrylicBackdrop();
                     SystemBackdrop = _acrylicBackdrop;
@@ -289,41 +303,91 @@ public sealed partial class MainWindow : Window
                 else
                 {
                     SystemBackdrop = null;
-                    desiredMode = "Solid";
+                    windowBackdropKey = "Solid";
                 }
             }
             catch
             {
                 SystemBackdrop = null;
-                desiredMode = "Solid";
+                windowBackdropKey = "Solid";
             }
-            _activeBackdropKey = desiredMode;
+            _activeBackdropKey = windowBackdropKey;
         }
 
         if (desiredMode == "LiquidGlass")
         {
-            _liquidGlassBackdrop?.UpdateTheme(isDark);
+            GlassAmbientLayer.Visibility = Visibility.Visible;
             RootThemeGrid.Background = (Brush)Application.Current.Resources["AgLiquidWindowSheenBrush"];
             RootThemeGrid.BorderBrush = (Brush)Application.Current.Resources["AgLiquidBorderBrush"];
             HeaderBarBorder.BorderBrush = (Brush)Application.Current.Resources["AgLiquidBorderBrush"];
             ComposerBorder.BorderBrush = (Brush)Application.Current.Resources["AgLiquidBorderBrush"];
             LiquidTopCatchlight.Visibility = Visibility.Visible;
             ComposerSpecularLine.Visibility = Visibility.Visible;
+
+            HeaderBarBorder.Background = GlassMaterialService.CreateLiquidGlassWinUiBrush(isDark, shapeRadius: 0.72, blurAmount: 2.2);
+            ComposerBorder.Background = GlassMaterialService.CreateLiquidGlassWinUiBrush(isDark, shapeRadius: 0.48, blurAmount: 2.4);
+            SidebarPanel.Background = _isSidebarOpen
+                ? GlassMaterialService.CreateLiquidGlassWinUiBrush(isDark, shapeRadius: 0.16, blurAmount: 2.4)
+                : GetThemeBrush("AgGlassElevatedBrush");
+
+            // Check async after Composition connects whether LiquidGlassWinUI reported an error so user never sees a red fallback
+            DispatcherQueue.TryEnqueue(async () =>
+            {
+                await Task.Delay(180);
+                if (!string.Equals(ResolveGlassMode(_settingsService.Current), "LiquidGlass", StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                string? err = GlassMaterialService.LastLuckyGlassError;
+                if (!string.IsNullOrWhiteSpace(err))
+                {
+                    _lastLuckyGlassDiagnostic = err;
+                    Brush fallback = GlassMaterialService.CreateFrostedFallbackBrush(isDark);
+                    HeaderBarBorder.Background = fallback;
+                    SidebarPanel.Background = fallback;
+                    ComposerBorder.Background = fallback;
+                }
+                else
+                {
+                    _lastLuckyGlassDiagnostic = "ok";
+                }
+            });
+        }
+        else if (desiredMode == "HlslGlass")
+        {
+            double scale = RootThemeGrid.XamlRoot?.RasterizationScale ?? 1.0;
+            GlassAmbientLayer.Visibility = Visibility.Visible;
+            RootThemeGrid.Background = (Brush)Application.Current.Resources["AgLiquidWindowSheenBrush"];
+            RootThemeGrid.BorderBrush = (Brush)Application.Current.Resources["AgLiquidBorderBrush"];
+            HeaderBarBorder.BorderBrush = (Brush)Application.Current.Resources["AgLiquidBorderBrush"];
+            ComposerBorder.BorderBrush = (Brush)Application.Current.Resources["AgLiquidBorderBrush"];
+            LiquidTopCatchlight.Visibility = Visibility.Visible;
+            ComposerSpecularLine.Visibility = Visibility.Visible;
+
+            HeaderBarBorder.Background = GlassMaterialService.CreateHlslLiquidGlassBrush(isDark, cornerRadius: 16, rasterizationScale: scale);
+            ComposerBorder.Background = GlassMaterialService.CreateHlslLiquidGlassBrush(isDark, cornerRadius: 20, rasterizationScale: scale);
+            SidebarPanel.Background = _isSidebarOpen
+                ? GlassMaterialService.CreateHlslLiquidGlassBrush(isDark, cornerRadius: 14, rasterizationScale: scale)
+                : GetThemeBrush("AgGlassElevatedBrush");
         }
         else
         {
+            GlassAmbientLayer.Visibility = Visibility.Collapsed;
             bool useGlass = desiredMode != "Solid";
-            RootThemeGrid.Background = GetThemeBrush(useGlass ? "AgGlassBgPrimaryBrush" : "AgBgPrimaryBrush");
+            // In demo captures RenderTargetBitmap has no DWM acrylic behind it, so use elevated dark/light base when DemoBackdropWall is active
+            bool useDemoOpaqueBase = _isDemoMode && DemoBackdropWall.Visibility == Visibility.Visible;
+            RootThemeGrid.Background = useDemoOpaqueBase
+                ? GetThemeBrush("AgBgPrimaryBrush")
+                : GetThemeBrush(useGlass ? "AgGlassBgPrimaryBrush" : "AgBgPrimaryBrush");
             RootThemeGrid.BorderBrush = GetThemeBrush("AgBorderSubtleBrush");
             HeaderBarBorder.BorderBrush = GetThemeBrush("AgBorderSubtleBrush");
             ComposerBorder.BorderBrush = GetThemeBrush("AgBorderBrush");
             LiquidTopCatchlight.Visibility = Visibility.Collapsed;
             ComposerSpecularLine.Visibility = Visibility.Collapsed;
-        }
 
-        HeaderBarBorder.Background = GetThemeBrush("AgGlassElevatedBrush");
-        SidebarPanel.Background = GetThemeBrush("AgGlassElevatedBrush");
-        ComposerBorder.Background = GetThemeBrush("AgGlassElevatedBrush");
+            HeaderBarBorder.Background = GetThemeBrush("AgGlassElevatedBrush");
+            SidebarPanel.Background = GetThemeBrush("AgGlassElevatedBrush");
+            ComposerBorder.Background = GetThemeBrush("AgGlassElevatedBrush");
+        }
     }
 
     private void PositionWindowForCurrentMode()
@@ -335,7 +399,7 @@ public sealed partial class MainWindow : Window
         uint dpi = Win32InteropHelper.GetDpiForWindow(_hwnd);
         double scale = dpi > 0 ? dpi / 96.0 : 1.0;
 
-        int dipW = s.PanelMode == PanelLayoutMode.Spotlight ? 710 : (_isSidebarOpen ? 656 : 452);
+        int dipW = s.PanelMode == PanelLayoutMode.Spotlight ? 710 : (_isSidebarOpen ? 700 : 496);
         int dipH = s.PanelMode == PanelLayoutMode.Spotlight ? 565 : 645;
 
         int pxW = Math.Min(work.Width - 24, (int)Math.Round(dipW * scale));
@@ -534,8 +598,8 @@ public sealed partial class MainWindow : Window
                 Background = GetThemeBrush(isActive ? "AgAccentSoftBgBrush" : "AgGlassSurfaceBrush"),
                 BorderBrush = GetThemeBrush(isActive ? "AgAccentSoftBorderBrush" : "AgBorderSubtleBrush"),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(8),
-                Padding = new Thickness(8, 6, 6, 6)
+                CornerRadius = new CornerRadius(12),
+                Padding = new Thickness(9, 7, 7, 7)
             };
 
             var row = new Grid();
@@ -621,7 +685,7 @@ public sealed partial class MainWindow : Window
             Background = GetThemeBrush(isUser ? "AgUserMsgBgBrush" : "AgAssistantMsgBgBrush"),
             BorderBrush = GetThemeBrush(msg.IsError ? "AgDangerBorderBrush" : "AgBorderSubtleBrush"),
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(10),
+            CornerRadius = new CornerRadius(16),
             Padding = new Thickness(0)
         };
 
@@ -634,7 +698,7 @@ public sealed partial class MainWindow : Window
             Background = GetThemeBrush(msg.IsError
                 ? "AgDangerBorderBrush"
                 : (isUser ? "AgAccentPrimaryBrush" : "AgAccentSecondaryBrush")),
-            CornerRadius = new CornerRadius(10, 0, 0, 10)
+            CornerRadius = new CornerRadius(16, 0, 0, 16)
         };
 
         var body = new StackPanel { Spacing = 6, Margin = new Thickness(11, 8, 11, 9) };
@@ -685,7 +749,7 @@ public sealed partial class MainWindow : Window
             {
                 var thumbBorder = new Border
                 {
-                    CornerRadius = new CornerRadius(7),
+                    CornerRadius = new CornerRadius(12),
                     BorderBrush = GetThemeBrush("AgBorderBrush"),
                     BorderThickness = new Thickness(1),
                     Background = GetThemeBrush("AgCodeBgBrush"),
@@ -764,7 +828,7 @@ public sealed partial class MainWindow : Window
                     Background = GetThemeBrush("AgCodeBgBrush"),
                     BorderBrush = GetThemeBrush("AgBorderSubtleBrush"),
                     BorderThickness = new Thickness(1),
-                    CornerRadius = new CornerRadius(8),
+                    CornerRadius = new CornerRadius(12),
                     Padding = new Thickness(0)
                 };
 
@@ -850,7 +914,7 @@ public sealed partial class MainWindow : Window
                 Background = GetThemeBrush("AgGlassSurfaceBrush"),
                 BorderBrush = GetThemeBrush("AgBorderBrush"),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(8),
+                CornerRadius = new CornerRadius(12),
                 Width = 86,
                 Height = 62
             };
@@ -869,11 +933,11 @@ public sealed partial class MainWindow : Window
             var tagPill = new Border
             {
                 Background = new SolidColorBrush(Windows.UI.Color.FromArgb(205, 14, 16, 21)),
-                CornerRadius = new CornerRadius(4),
-                Padding = new Thickness(4, 1, 4, 1),
+                CornerRadius = new CornerRadius(7),
+                Padding = new Thickness(5, 1, 5, 1),
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Bottom,
-                Margin = new Thickness(3)
+                Margin = new Thickness(4)
             };
             tagPill.Child = new TextBlock
             {
@@ -1027,9 +1091,14 @@ public sealed partial class MainWindow : Window
 
             if (!_isDemoMode)
             {
-                // Detach SystemBackdrop & clear heavy visual trees to drop GPU + physical RAM sharply
+                // Detach SystemBackdrop, shader brushes & clear heavy visual trees to drop GPU + physical RAM sharply
                 SystemBackdrop = null;
                 _activeBackdropKey = string.Empty;
+                GlassAmbientLayer.Visibility = Visibility.Collapsed;
+                Brush dormant = GetThemeBrush("AgBgElevatedBrush");
+                HeaderBarBorder.Background = dormant;
+                SidebarPanel.Background = dormant;
+                ComposerBorder.Background = dormant;
                 MessagesStack.Children.Clear();
                 AttachmentsStrip.Children.Clear();
                 ChatHistoryStack.Children.Clear();
@@ -1066,6 +1135,7 @@ public sealed partial class MainWindow : Window
         SettingsPanel.ReloadFromSettings();
         ChatWorkspaceGrid.Visibility = Visibility.Collapsed;
         SettingsPanel.Visibility = Visibility.Visible;
+        SpringAnimationHelper.AnimateSettingsOpen(SettingsPanel, _settingsService.Current.AnimationsEnabled);
     }
 
     public void BeginScreenCapture(CaptureMode mode)
@@ -1181,8 +1251,12 @@ public sealed partial class MainWindow : Window
 
         EmptyStatePanel.Visibility = Visibility.Collapsed;
         MessagesStack.Visibility = Visibility.Visible;
-        MessagesStack.Children.Add(BuildMessageCard(userMsg, out _));
-        MessagesStack.Children.Add(BuildMessageCard(assistantMsg, out StackPanel streamingHost));
+        UIElement userCard = BuildMessageCard(userMsg, out _);
+        UIElement assistantCard = BuildMessageCard(assistantMsg, out StackPanel streamingHost);
+        MessagesStack.Children.Add(userCard);
+        MessagesStack.Children.Add(assistantCard);
+        SpringAnimationHelper.AnimateMessageEnter(userCard, _settingsService.Current.AnimationsEnabled);
+        SpringAnimationHelper.AnimateMessageEnter(assistantCard, _settingsService.Current.AnimationsEnabled);
         ChatScrollViewer.UpdateLayout();
         ChatScrollViewer.ChangeView(null, ChatScrollViewer.ScrollableHeight, null);
         RefreshSidebarHistory(TxtSearchChats.Text);
@@ -1312,8 +1386,9 @@ public sealed partial class MainWindow : Window
         SidebarPanel.Visibility = _isSidebarOpen ? Visibility.Visible : Visibility.Collapsed;
         if (_isSidebarOpen)
         {
+            ApplyBackdropMaterial(_settingsService.Current, ResolveIsDarkTheme(_settingsService.Current), ResolveGlassMode(_settingsService.Current));
             RefreshSidebarHistory(TxtSearchChats.Text);
-            SpringAnimationHelper.AnimateFadeScaleIn(SidebarPanel, _settingsService.Current.AnimationsEnabled);
+            SpringAnimationHelper.AnimateSidebarOpen(SidebarPanel, _settingsService.Current.AnimationsEnabled);
         }
         PositionWindowForCurrentMode();
     }
@@ -1347,12 +1422,13 @@ public sealed partial class MainWindow : Window
 
     private void BtnThemeToggle_Click(object sender, RoutedEventArgs e)
     {
-        // Cycle cleanly: Dark -> Light -> LiquidGlass (Experimental) -> Dark
+        // Cycle cleanly: Dark -> Light -> LiquidGlass (LiquidGlassWinUI) -> HlslGlass (WinUI.Composition.Hlsl) -> Dark
         string current = _settingsService.Current.Theme;
         if (string.Equals(current, "Dark", StringComparison.OrdinalIgnoreCase))
         {
             _settingsService.Current.Theme = "Light";
-            if (string.Equals(_settingsService.Current.BackdropStyle, "LiquidGlass", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(_settingsService.Current.BackdropStyle, "LiquidGlass", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(_settingsService.Current.BackdropStyle, "HlslGlass", StringComparison.OrdinalIgnoreCase))
                 _settingsService.Current.BackdropStyle = "Acrylic";
         }
         else if (string.Equals(current, "Light", StringComparison.OrdinalIgnoreCase))
@@ -1360,6 +1436,12 @@ public sealed partial class MainWindow : Window
             _settingsService.Current.Theme = "LiquidGlass";
             _settingsService.Current.TransparentMode = true;
             _settingsService.Current.BackdropStyle = "LiquidGlass";
+        }
+        else if (string.Equals(current, "LiquidGlass", StringComparison.OrdinalIgnoreCase))
+        {
+            _settingsService.Current.Theme = "HlslGlass";
+            _settingsService.Current.TransparentMode = true;
+            _settingsService.Current.BackdropStyle = "HlslGlass";
         }
         else
         {
@@ -1377,14 +1459,14 @@ public sealed partial class MainWindow : Window
         SettingsPanel.ReloadFromSettings();
         ChatWorkspaceGrid.Visibility = Visibility.Collapsed;
         SettingsPanel.Visibility = Visibility.Visible;
-        SpringAnimationHelper.AnimateFadeScaleIn(SettingsPanel, _settingsService.Current.AnimationsEnabled);
+        SpringAnimationHelper.AnimateSettingsOpen(SettingsPanel, _settingsService.Current.AnimationsEnabled);
     }
 
     private void HideSettings()
     {
         SettingsPanel.Visibility = Visibility.Collapsed;
         ChatWorkspaceGrid.Visibility = Visibility.Visible;
-        SpringAnimationHelper.AnimateFadeScaleIn(ChatWorkspaceGrid, _settingsService.Current.AnimationsEnabled);
+        SpringAnimationHelper.AnimateSettingsOpen(ChatWorkspaceGrid, _settingsService.Current.AnimationsEnabled);
     }
 
     private void BtnMinimize_Click(object sender, RoutedEventArgs e)
@@ -1490,21 +1572,18 @@ public sealed partial class MainWindow : Window
     }
 
     // =========================================================================
-    // Alpha 0.1.1 Visual & RAM Verification Mode (--demo-screenshots)
+    // Alpha 0.1.2 Visual & RAM Verification Mode (--demo-screenshots & --demo-hlsl)
     // =========================================================================
-    public async Task RunDemoScreenshotsAsync(string outputDir)
+    private string SeedDemoSessions(string sampleDir, out string cap1, out string cap2, out string cap3)
     {
-        Directory.CreateDirectory(outputDir);
-        string sampleDir = Path.Combine(outputDir, "_sample_assets");
         Directory.CreateDirectory(sampleDir);
-
-        string cap1 = CreateSampleCaptureImage(Path.Combine(sampleDir, "circle_code.jpg"), "Clean Box Crop • App.cs:42", System.Drawing.Color.FromArgb(24, 32, 50), System.Drawing.Color.FromArgb(78, 141, 245));
-        string cap2 = CreateSampleCaptureImage(Path.Combine(sampleDir, "rect_trace.jpg"), "Rect Capture • StackTrace", System.Drawing.Color.FromArgb(35, 22, 34), System.Drawing.Color.FromArgb(124, 107, 245));
-        string cap3 = CreateSampleCaptureImage(Path.Combine(sampleDir, "ui_card.jpg"), "Window • WinUI Inspector", System.Drawing.Color.FromArgb(18, 42, 46), System.Drawing.Color.FromArgb(56, 189, 248));
+        cap1 = CreateSampleCaptureImage(Path.Combine(sampleDir, "circle_code.jpg"), "Clean Box Crop • App.cs:42", System.Drawing.Color.FromArgb(24, 32, 50), System.Drawing.Color.FromArgb(78, 141, 245));
+        cap2 = CreateSampleCaptureImage(Path.Combine(sampleDir, "rect_trace.jpg"), "Rect Capture • StackTrace", System.Drawing.Color.FromArgb(35, 22, 34), System.Drawing.Color.FromArgb(124, 107, 245));
+        cap3 = CreateSampleCaptureImage(Path.Combine(sampleDir, "ui_card.jpg"), "Window • WinUI Inspector", System.Drawing.Color.FromArgb(18, 42, 46), System.Drawing.Color.FromArgb(56, 189, 248));
 
         var demoSession1 = new ChatSession
         {
-            Title = "NullReferenceException Düzeltme",
+            Title = "Fix NullReferenceException",
             UpdatedAt = DateTimeOffset.Now,
             ModelId = "gemini-4-hydrogen",
             Messages = new List<ChatMessage>
@@ -1512,11 +1591,11 @@ public sealed partial class MainWindow : Window
                 new()
                 {
                     Role = "user",
-                    Content = "Kalemle çevirdiğim bu koddaki hatayı bul ve daha temiz hale getir.",
+                    Content = "Find the bug in the circled code and suggest a cleaner fix.",
                     Timestamp = DateTimeOffset.Now.AddMinutes(-3),
                     Attachments = new List<ImageAttachment>
                     {
-                        new() { FilePath = cap1, CaptureLabel = "Daire / Kalem", Width = 640, Height = 360, ByteSize = 24800 }
+                        new() { FilePath = cap1, CaptureLabel = "Circle / Pen", Width = 640, Height = 360, ByteSize = 24800 }
                     }
                 },
                 new()
@@ -1524,7 +1603,7 @@ public sealed partial class MainWindow : Window
                     Role = "assistant",
                     ModelDisplayName = "Gemini 4 Hydrogen",
                     Timestamp = DateTimeOffset.Now.AddMinutes(-2),
-                    Content = "`AppSettings.Providers` sözlüğü ilk yüklemede null olabiliyor.\n\n```csharp\nsettings.Providers ??= AppSettings.CreateDefaultProviders();\nif (settings.Providers.TryGetValue(type, out var cfg))\n    return cfg;\n```\n\n`??=` ile güvenli varsayılan atama eklendi."
+                    Content = "`AppSettings.Providers` can be null on first load.\n\n```csharp\nsettings.Providers ??= AppSettings.CreateDefaultProviders();\nif (settings.Providers.TryGetValue(type, out var cfg))\n    return cfg;\n```\n\nAdding `??=` guarantees safe initialization."
                 }
             }
         };
@@ -1534,26 +1613,103 @@ public sealed partial class MainWindow : Window
             Title = "WinUI 3 Liquid Glass & RAM Trim",
             UpdatedAt = DateTimeOffset.Now.AddHours(-2),
             ModelId = "claude-sonnet-5-5",
-            Messages = new List<ChatMessage> { new() { Role = "user", Content = "Arka plan RAM trim testi" } }
+            Messages = new List<ChatMessage> { new() { Role = "user", Content = "Background tray RAM trim test" } }
         };
 
         var demoSession3 = new ChatSession
         {
-            Title = "Local Ollama Qwen3-VL Kurulumu",
+            Title = "Local Ollama Qwen3-VL Setup",
             UpdatedAt = DateTimeOffset.Now.AddDays(-1),
             ModelId = "qwen3-vl:8b",
-            Messages = new List<ChatMessage> { new() { Role = "user", Content = "qwen3-vl:8b ekran analizi testi" } }
+            Messages = new List<ChatMessage> { new() { Role = "user", Content = "qwen3-vl:8b screen analysis check" } }
         };
 
         _sessions = new List<ChatSession> { demoSession1, demoSession2, demoSession3 };
         _activeSession = demoSession1;
+        _loc.CurrentLanguage = "en";
+        _settingsService.Current.Language = "en";
+        // Refresh display names in memory only for clean demo captures (not written to user settings)
+        _settingsService.Current.Providers = AppSettings.CreateDefaultProviders();
+        return cap1;
+    }
 
-        // 1. Dark Compact Mode (Bottom-Right)
+    private void SetDemoBackdrop(bool isDark)
+    {
+        DemoBackdropWall.Visibility = Visibility.Visible;
+        if (isDark)
+        {
+            var g = new LinearGradientBrush
+            {
+                StartPoint = new Windows.Foundation.Point(0, 0),
+                EndPoint = new Windows.Foundation.Point(1, 1)
+            };
+            g.GradientStops.Add(new GradientStop { Color = Windows.UI.Color.FromArgb(255, 13, 17, 28), Offset = 0.0 });
+            g.GradientStops.Add(new GradientStop { Color = Windows.UI.Color.FromArgb(255, 20, 27, 45), Offset = 0.52 });
+            g.GradientStops.Add(new GradientStop { Color = Windows.UI.Color.FromArgb(255, 14, 21, 36), Offset = 1.0 });
+            DemoBackdropWall.Background = g;
+        }
+        else
+        {
+            var g = new LinearGradientBrush
+            {
+                StartPoint = new Windows.Foundation.Point(0, 0),
+                EndPoint = new Windows.Foundation.Point(1, 1)
+            };
+            g.GradientStops.Add(new GradientStop { Color = Windows.UI.Color.FromArgb(255, 240, 246, 255), Offset = 0.0 });
+            g.GradientStops.Add(new GradientStop { Color = Windows.UI.Color.FromArgb(255, 248, 250, 254), Offset = 1.0 });
+            DemoBackdropWall.Background = g;
+        }
+    }
+
+    private async Task CaptureDemoFrameAsync(string outputPath)
+    {
+        await Task.Delay(120);
+        RootThemeGrid.UpdateLayout();
+
+        var rtb = new RenderTargetBitmap();
+        await rtb.RenderAsync(RootThemeGrid);
+        var pixelBuffer = await rtb.GetPixelsAsync();
+        byte[] pixels = pixelBuffer.ToArray();
+        int w = rtb.PixelWidth;
+        int h = rtb.PixelHeight;
+        if (w <= 0 || h <= 0 || pixels.Length < w * h * 4)
+        {
+            ScreenCaptureService.CaptureWindowToPng(_hwnd, outputPath);
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
+        using var bmp = new System.Drawing.Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        var bmpData = bmp.LockBits(
+            new System.Drawing.Rectangle(0, 0, w, h),
+            System.Drawing.Imaging.ImageLockMode.WriteOnly,
+            System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        try
+        {
+            Marshal.Copy(pixels, 0, bmpData.Scan0, Math.Min(pixels.Length, bmpData.Stride * h));
+        }
+        finally
+        {
+            bmp.UnlockBits(bmpData);
+        }
+        bmp.Save(outputPath, System.Drawing.Imaging.ImageFormat.Png);
+    }
+
+    public async Task RunDemoScreenshotsAsync(string outputDir)
+    {
+        Directory.CreateDirectory(outputDir);
+        string sampleDir = Path.Combine(outputDir, "_sample_assets");
+        SeedDemoSessions(sampleDir, out string cap1, out string cap2, out string cap3);
+
+        // Ensure initial layout frame has settled before taking the first screenshot
+        await Task.Delay(350);
+
+        // 1. Default English Dark Compact Mode (Bottom-Right)
+        SetDemoBackdrop(isDark: true);
         _settingsService.Current.Theme = "Dark";
         _settingsService.Current.TransparentMode = true;
         _settingsService.Current.BackdropStyle = "Acrylic";
         _settingsService.Current.PanelMode = PanelLayoutMode.BottomRight;
-        _settingsService.Current.Language = "tr";
         _settingsService.Current.ActiveModelId = "gemini-4-hydrogen";
         _settingsService.Current.ActiveProvider = ProviderType.GoogleAiStudio;
         _isSidebarOpen = false;
@@ -1565,106 +1721,85 @@ public sealed partial class MainWindow : Window
         ApplyLocalization();
         RefreshAllDynamicThemeSurfaces();
         RootThemeGrid.UpdateLayout();
-        await Task.Delay(950);
+        await Task.Delay(750);
         double visibleWs = Win32InteropHelper.GetWorkingSetMb();
         double visiblePriv = Win32InteropHelper.GetPrivateMemoryMb();
-        ScreenCaptureService.CaptureWindowToPng(_hwnd, Path.Combine(outputDir, "01-dark-compact.png"));
+        await CaptureDemoFrameAsync(Path.Combine(outputDir, "01-dark-english-chat.png"));
 
         // 2. Light / White Compact Mode
+        SetDemoBackdrop(isDark: false);
         _settingsService.Current.Theme = "Light";
         ApplyThemeAndWindowLayout(animateOpen: false);
         RefreshAllDynamicThemeSurfaces();
         RootThemeGrid.UpdateLayout();
-        await Task.Delay(550);
-        ScreenCaptureService.CaptureWindowToPng(_hwnd, Path.Combine(outputDir, "02-light-compact.png"));
+        await Task.Delay(500);
+        await CaptureDemoFrameAsync(Path.Combine(outputDir, "02-light-english-chat.png"));
 
-        // 3. Experimental Liquid Glass Theme (Compact Mode)
-        _settingsService.Current.Theme = "LiquidGlass";
-        _settingsService.Current.BackdropStyle = "LiquidGlass";
-        _settingsService.Current.TransparentMode = true;
-        ApplyThemeAndWindowLayout(animateOpen: false);
-        RefreshAllDynamicThemeSurfaces();
-        RootThemeGrid.UpdateLayout();
-        await Task.Delay(550);
-        ScreenCaptureService.CaptureWindowToPng(_hwnd, Path.Combine(outputDir, "03-liquid-glass-experimental.png"));
-
-        // 4. Spotlight Mode + Multi-Image (3 captures) + Non-Vision Model Warning
+        // 3. Spotlight Mode + Multi-Image (3 captures) + Non-Vision Model Warning
+        SetDemoBackdrop(isDark: true);
         _settingsService.Current.Theme = "Dark";
         _settingsService.Current.BackdropStyle = "Acrylic";
         _settingsService.Current.PanelMode = PanelLayoutMode.Spotlight;
         _settingsService.Current.ActiveModelId = "gpt-oss-20b";
         _settingsService.Current.ActiveProvider = ProviderType.LocalAi;
         _pendingAttachments.Clear();
-        _pendingAttachments.Add(new ImageAttachment { FilePath = cap1, CaptureLabel = "Daire", Width = 640, Height = 360, ByteSize = 24800 });
-        _pendingAttachments.Add(new ImageAttachment { FilePath = cap2, CaptureLabel = "Dikdörtgen", Width = 640, Height = 360, ByteSize = 19400 });
-        _pendingAttachments.Add(new ImageAttachment { FilePath = cap3, CaptureLabel = "Pencere", Width = 640, Height = 360, ByteSize = 21200 });
+        _pendingAttachments.Add(new ImageAttachment { FilePath = cap1, CaptureLabel = "Circle", Width = 640, Height = 360, ByteSize = 24800 });
+        _pendingAttachments.Add(new ImageAttachment { FilePath = cap2, CaptureLabel = "Rectangle", Width = 640, Height = 360, ByteSize = 19400 });
+        _pendingAttachments.Add(new ImageAttachment { FilePath = cap3, CaptureLabel = "Window", Width = 640, Height = 360, ByteSize = 21200 });
         ApplyThemeAndWindowLayout(animateOpen: false);
         RefreshAllDynamicThemeSurfaces();
         RootThemeGrid.UpdateLayout();
         await Task.Delay(550);
-        ScreenCaptureService.CaptureWindowToPng(_hwnd, Path.Combine(outputDir, "04-spotlight-multi-image-vision.png"));
+        await CaptureDemoFrameAsync(Path.Combine(outputDir, "05-spotlight-mode.png"));
 
-        // 5. Hamburger History Sidebar + Quota Exceeded Banner
+        // 4. English Settings Panel (Showing English default & both Liquid Glass themes)
         _pendingAttachments.Clear();
         RefreshAttachmentStrip();
-        _settingsService.Current.PanelMode = PanelLayoutMode.BottomRight;
-        _settingsService.Current.ActiveModelId = "claude-sonnet-5-5";
-        _settingsService.Current.ActiveProvider = ProviderType.Claude;
-        _isSidebarOpen = true;
-        SidebarColumn.Width = new GridLength(225);
-        SidebarPanel.Visibility = Visibility.Visible;
-        ApplyThemeAndWindowLayout(animateOpen: false);
-        RefreshAllDynamicThemeSurfaces();
-        ShowQuotaBanner(new QuotaErrorInfo
-        {
-            ProviderName = "Claude",
-            ModelId = "claude-sonnet-5-5",
-            Message = "Rate limit exceeded for current tier (429).",
-            RetryAfterSeconds = 28
-        });
-        RootThemeGrid.UpdateLayout();
-        await Task.Delay(550);
-        ScreenCaptureService.CaptureWindowToPng(_hwnd, Path.Combine(outputDir, "05-hamburger-history-and-quota.png"));
-
-        // 6. Settings Panel (Liquid Glass + 2026 Models + Hotkey Recorder)
         QuotaBanner.Visibility = Visibility.Collapsed;
         _isSidebarOpen = false;
         SidebarColumn.Width = new GridLength(0);
         SidebarPanel.Visibility = Visibility.Collapsed;
         _settingsService.Current.PanelMode = PanelLayoutMode.Spotlight;
-        _settingsService.Current.Theme = "LiquidGlass";
-        _settingsService.Current.BackdropStyle = "LiquidGlass";
+        _settingsService.Current.Theme = "Dark";
+        _settingsService.Current.BackdropStyle = "Acrylic";
         ApplyThemeAndWindowLayout(animateOpen: false);
         SettingsPanel.ReloadFromSettings();
         ChatWorkspaceGrid.Visibility = Visibility.Collapsed;
         SettingsPanel.Visibility = Visibility.Visible;
         RootThemeGrid.UpdateLayout();
         await Task.Delay(550);
-        ScreenCaptureService.CaptureWindowToPng(_hwnd, Path.Combine(outputDir, "06-settings-2026-models-and-themes.png"));
+        await CaptureDemoFrameAsync(Path.Combine(outputDir, "06-settings-english.png"));
 
-        // 7. Capture Overlay with White Shadowed Gemini Star Cursor & Drawn Circle
+        // 5. Switch back to Dark Chat FIRST, settle, then apply LiquidGlassWinUI cleanly
         SettingsPanel.Visibility = Visibility.Collapsed;
         ChatWorkspaceGrid.Visibility = Visibility.Visible;
-        var desktopBmp = _captureService.CaptureVirtualScreenBitmap(out System.Drawing.Rectangle vBounds);
-        var overlay = new CaptureOverlayWindow(
-            _captureService,
-            _loc,
-            _settingsService.Current,
-            sampleDir,
-            _hwnd,
-            CaptureMode.Circle,
-            desktopBmp,
-            vBounds);
-        overlay.Activate();
-        await Task.Delay(650);
-        overlay.RenderDemoSelection();
-        await Task.Delay(450);
-        IntPtr overlayHwnd = WindowNative.GetWindowHandle(overlay);
-        ScreenCaptureService.CaptureWindowToPng(overlayHwnd, Path.Combine(outputDir, "07-capture-overlay-gemini-star.png"));
-        overlay.Close();
+        _settingsService.Current.PanelMode = PanelLayoutMode.BottomRight;
+        _settingsService.Current.ActiveModelId = "gemini-4-hydrogen";
+        _settingsService.Current.ActiveProvider = ProviderType.GoogleAiStudio;
+        _settingsService.Current.Theme = "Dark";
+        _settingsService.Current.BackdropStyle = "Acrylic";
+        ApplyThemeAndWindowLayout(animateOpen: false);
+        RefreshAllDynamicThemeSurfaces();
+        RootThemeGrid.UpdateLayout();
+        await Task.Delay(350);
+
+        _settingsService.Current.Theme = "LiquidGlass";
+        _settingsService.Current.BackdropStyle = "LiquidGlass";
+        _settingsService.Current.TransparentMode = true;
+        ApplyThemeAndWindowLayout(animateOpen: false);
+        RefreshAllDynamicThemeSurfaces();
+        RootThemeGrid.UpdateLayout();
+        await Task.Delay(950);
+        await CaptureDemoFrameAsync(Path.Combine(outputDir, "03-liquid-glass-winui.png"));
 
         // Measure background tray RAM after releasing UI caches & EmptyWorkingSet
         SystemBackdrop = null;
+        DemoBackdropWall.Visibility = Visibility.Collapsed;
+        Brush dormant = GetThemeBrush("AgBgElevatedBrush");
+        HeaderBarBorder.Background = dormant;
+        SidebarPanel.Background = dormant;
+        ComposerBorder.Background = dormant;
+        GlassAmbientLayer.Visibility = Visibility.Collapsed;
         MessagesStack.Children.Clear();
         AttachmentsStrip.Children.Clear();
         ChatHistoryStack.Children.Clear();
@@ -1677,7 +1812,36 @@ public sealed partial class MainWindow : Window
 
         File.WriteAllText(
             Path.Combine(outputDir, "ram-metrics.txt"),
-            $"VisibleWorkingSetMB={visibleWs:0.0}\nVisiblePrivateMB={visiblePriv:0.0}\nTrayTrimmedWorkingSetMB={trayWs:0.0}\nTrayTrimmedPrivateMB={trayPriv:0.0}\n");
+            $"VisibleWorkingSetMB={visibleWs:0.0}\nVisiblePrivateMB={visiblePriv:0.0}\nTrayTrimmedWorkingSetMB={trayWs:0.0}\nTrayTrimmedPrivateMB={trayPriv:0.0}\nLuckyGlassLastError={_lastLuckyGlassDiagnostic}\n");
+
+        try { Directory.Delete(sampleDir, recursive: true); } catch { }
+    }
+
+    public async Task RunDemoHlslScreenshotAsync(string outputPngPath)
+    {
+        string outDir = Path.GetDirectoryName(outputPngPath)!;
+        Directory.CreateDirectory(outDir);
+        string sampleDir = Path.Combine(outDir, "_sample_hlsl");
+        SeedDemoSessions(sampleDir, out _, out _, out _);
+
+        SetDemoBackdrop(isDark: true);
+        _settingsService.Current.Theme = "HlslGlass";
+        _settingsService.Current.BackdropStyle = "HlslGlass";
+        _settingsService.Current.TransparentMode = true;
+        _settingsService.Current.PanelMode = PanelLayoutMode.BottomRight;
+        _settingsService.Current.ActiveModelId = "gemini-4-hydrogen";
+        _settingsService.Current.ActiveProvider = ProviderType.GoogleAiStudio;
+        _isSidebarOpen = false;
+        SidebarColumn.Width = new GridLength(0);
+        SidebarPanel.Visibility = Visibility.Collapsed;
+        QuotaBanner.Visibility = Visibility.Collapsed;
+        VisionBanner.Visibility = Visibility.Collapsed;
+        ApplyThemeAndWindowLayout(animateOpen: false);
+        ApplyLocalization();
+        RefreshAllDynamicThemeSurfaces();
+        RootThemeGrid.UpdateLayout();
+        await Task.Delay(1000);
+        await CaptureDemoFrameAsync(outputPngPath);
 
         try { Directory.Delete(sampleDir, recursive: true); } catch { }
     }

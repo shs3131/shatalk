@@ -1,0 +1,5 @@
+VisibleWorkingSetMB=175,5
+VisiblePrivateMB=103,8
+TrayTrimmedWorkingSetMB=3,5
+TrayTrimmedPrivateMB=171,7
+LuckyGlassLastError=ok

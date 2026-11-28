@@ -85,10 +85,10 @@ public sealed class VoiceTtsSettings
 public sealed class AppSettings
 {
     public int SettingsSchemaVersion { get; set; } = 0;
-    public string Language { get; set; } = "tr";
-    public string Theme { get; set; } = "Dark"; // Dark, Light, System, LiquidGlass
+    public string Language { get; set; } = "en";
+    public string Theme { get; set; } = "Dark"; // Dark, Light, System, LiquidGlass, HlslGlass
     public bool TransparentMode { get; set; } = true;
-    public string BackdropStyle { get; set; } = "Acrylic"; // Acrylic, Mica, LiquidGlass, Solid
+    public string BackdropStyle { get; set; } = "Acrylic"; // Acrylic, Mica, LiquidGlass, HlslGlass, Solid
     public PanelLayoutMode PanelMode { get; set; } = PanelLayoutMode.BottomRight;
     public bool AlwaysOnTop { get; set; } = true;
     public bool ExcludeFromScreenShare { get; set; } = false;

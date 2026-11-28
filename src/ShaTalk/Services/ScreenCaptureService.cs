@@ -165,12 +165,33 @@ public sealed class ScreenCaptureService
             g.ReleaseHdc(hdc);
 
             if (!ok)
-            {
-                g.CopyFromScreen(rect.Left, rect.Top, 0, 0, new Size(rect.Width, rect.Height), CopyPixelOperation.SourceCopy);
-            }
+                return false;
         }
 
+        if (IsEssentiallyBlack(bmp))
+            return false;
+
         bmp.Save(outputPath, ImageFormat.Png);
+        return true;
+    }
+
+    private static bool IsEssentiallyBlack(Bitmap bmp)
+    {
+        int w = bmp.Width;
+        int h = bmp.Height;
+        if (w < 16 || h < 16) return true;
+
+        for (int row = 1; row <= 4; row++)
+        {
+            int y = h * row / 5;
+            for (int col = 1; col <= 4; col++)
+            {
+                int x = w * col / 5;
+                Color c = bmp.GetPixel(x, y);
+                if (c.R + c.G + c.B >= 12)
+                    return false;
+            }
+        }
         return true;
     }
 
