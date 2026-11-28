@@ -140,8 +140,6 @@ public sealed partial class SettingsView : UserControl
         CmbThemeDark.Content = _loc["ThemeDark"];
         CmbThemeLight.Content = _loc["ThemeLight"];
         CmbThemeSystem.Content = _loc["ThemeSystem"];
-        CmbThemeLiquidGlass.Content = _loc["ThemeLiquidGlass"];
-        CmbThemeHlslGlass.Content = _loc["ThemeHlslGlass"];
         LblPanelMode.Text = _loc["PanelPosition"];
         CmbModeBottomRight.Content = _loc["CompactMode"];
         CmbModeSpotlight.Content = _loc["SpotlightMode"];
@@ -201,25 +199,6 @@ public sealed partial class SettingsView : UserControl
     private void LiveSetting_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (_isLoading) return;
-        if (ReferenceEquals(sender, CmbTheme))
-        {
-            string? tag = GetComboTag(CmbTheme);
-            if (string.Equals(tag, "LiquidGlass", StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(tag, "HlslGlass", StringComparison.OrdinalIgnoreCase))
-            {
-                _isLoading = true;
-                TglTransparentMode.IsOn = true;
-                SelectComboTag(CmbBackdropStyle, tag!);
-                _isLoading = false;
-            }
-            else if (string.Equals(GetComboTag(CmbBackdropStyle), "LiquidGlass", StringComparison.OrdinalIgnoreCase) ||
-                     string.Equals(GetComboTag(CmbBackdropStyle), "HlslGlass", StringComparison.OrdinalIgnoreCase))
-            {
-                _isLoading = true;
-                SelectComboTag(CmbBackdropStyle, "Acrylic");
-                _isLoading = false;
-            }
-        }
         SaveWorkingToDisk();
         if (ReferenceEquals(sender, CmbLanguage) && _loc != null && _workingSettings != null)
         {

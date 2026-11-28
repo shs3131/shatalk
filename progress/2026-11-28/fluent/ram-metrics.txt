@@ -1,0 +1,4 @@
+VisibleWorkingSetMB=188,8
+VisiblePrivateMB=118,1
+TrayTrimmedWorkingSetMB=20,2
+TrayTrimmedPrivateMB=153,0

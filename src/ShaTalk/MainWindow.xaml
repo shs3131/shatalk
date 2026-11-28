@@ -18,54 +18,6 @@
         <!-- Offscreen Demo Backdrop Surface (collapsed in live mode so DesktopAcrylic/Mica shines through) -->
         <Border x:Name="DemoBackdropWall" IsHitTestVisible="False" Visibility="Collapsed" />
 
-        <!-- Ambient Refraction Aurora Canvas for Liquid Glass Engines -->
-        <Grid x:Name="GlassAmbientLayer" IsHitTestVisible="False" Visibility="Collapsed">
-            <Ellipse
-                Width="340"
-                Height="260"
-                HorizontalAlignment="Left"
-                VerticalAlignment="Top"
-                Margin="-70,-60,0,0"
-                Opacity="0.48">
-                <Ellipse.Fill>
-                    <RadialGradientBrush>
-                        <GradientStop Color="#994E8DF5" Offset="0.0" />
-                        <GradientStop Color="#4438BDF8" Offset="0.52" />
-                        <GradientStop Color="#0038BDF8" Offset="1.0" />
-                    </RadialGradientBrush>
-                </Ellipse.Fill>
-            </Ellipse>
-            <Ellipse
-                Width="320"
-                Height="250"
-                HorizontalAlignment="Right"
-                VerticalAlignment="Bottom"
-                Margin="0,0,-65,-55"
-                Opacity="0.45">
-                <Ellipse.Fill>
-                    <RadialGradientBrush>
-                        <GradientStop Color="#997C6BF5" Offset="0.0" />
-                        <GradientStop Color="#4438BDF8" Offset="0.55" />
-                        <GradientStop Color="#007C6BF5" Offset="1.0" />
-                    </RadialGradientBrush>
-                </Ellipse.Fill>
-            </Ellipse>
-        </Grid>
-
-        <!-- Specular Top Catchlight for Experimental Liquid Glass -->
-        <Rectangle
-            x:Name="LiquidTopCatchlight"
-            Height="1.5"
-            VerticalAlignment="Top"
-            HorizontalAlignment="Stretch"
-            Margin="22,0"
-            RadiusX="1"
-            RadiusY="1"
-            Fill="{StaticResource AgLiquidTopSpecularBrush}"
-            IsHitTestVisible="False"
-            Canvas.ZIndex="10"
-            Visibility="Collapsed" />
-
         <!-- Main Shell: Collapsible Sidebar + Chat/Settings Area -->
         <Grid x:Name="ShellGrid">
             <Grid.ColumnDefinitions>
@@ -150,16 +102,16 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <!-- 0. Windows 11 Fluent / Liquid Glass Header Bar -->
+                    <!-- 0. Modern Windows 11 Fluent Header Bar -->
                     <Border
                         x:Name="HeaderBarBorder"
                         Grid.Row="0"
-                        Margin="10,10,10,0"
+                        Margin="12,10,12,0"
                         Background="{ThemeResource AgGlassElevatedBrush}"
                         BorderBrush="{ThemeResource AgBorderSubtleBrush}"
                         BorderThickness="1"
-                        CornerRadius="16"
-                        Padding="10,7">
+                        CornerRadius="12"
+                        Padding="10,6">
                         <Grid ColumnSpacing="5">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -231,7 +183,7 @@
                                 <Button x:Name="BtnLayoutToggle" Click="BtnLayoutToggle_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Spotlight / Bottom-Right">
                                     <FontIcon x:Name="IconLayoutToggle" Glyph="&#xE740;" FontSize="12.5" />
                                 </Button>
-                                <Button x:Name="BtnThemeToggle" Click="BtnThemeToggle_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Theme (Dark / Light / Liquid Glass / HLSL Glass)">
+                                <Button x:Name="BtnThemeToggle" Click="BtnThemeToggle_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Switch Theme (Dark / Light)">
                                     <FontIcon x:Name="IconThemeToggle" Glyph="&#xE706;" FontSize="12.5" />
                                 </Button>
                                 <Button x:Name="BtnSettings" Click="BtnSettings_Click" Style="{StaticResource AgIconButtonStyle}" ToolTipService.ToolTip="Settings">
@@ -367,31 +319,21 @@
                         <StackPanel x:Name="AttachmentsStrip" Orientation="Horizontal" Spacing="8" />
                     </ScrollViewer>
 
-                    <!-- 6. Floating Fluent / Liquid Glass Composer -->
+                    <!-- 6. Modern Fluent Floating Composer -->
                     <Border
                         x:Name="ComposerBorder"
                         Grid.Row="6"
-                        Margin="12,4,12,12"
+                        Margin="12,6,12,12"
                         Background="{ThemeResource AgGlassElevatedBrush}"
                         BorderBrush="{ThemeResource AgBorderBrush}"
                         BorderThickness="1"
-                        CornerRadius="20"
-                        Padding="12,9">
+                        CornerRadius="14"
+                        Padding="12,8">
                         <Grid RowSpacing="6">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-
-                            <Rectangle
-                                x:Name="ComposerSpecularLine"
-                                Grid.Row="0"
-                                Height="1.5"
-                                VerticalAlignment="Top"
-                                Margin="14,-9,14,0"
-                                Fill="{StaticResource AgLiquidTopSpecularBrush}"
-                                IsHitTestVisible="False"
-                                Visibility="Collapsed" />
 
                             <TextBox
                                 x:Name="TxtPromptInput"
@@ -403,9 +345,9 @@
                                 Background="Transparent"
                                 FontSize="12.5"
                                 FontFamily="Segoe UI Variable Text"
-                                KeyDown="TxtPromptInput_KeyDown"
+                                PreviewKeyDown="TxtPromptInput_PreviewKeyDown"
                                 Paste="TxtPromptInput_Paste"
-                                PlaceholderText="Share screen, ask a question, or press Ctrl+V to paste image..." />
+                                PlaceholderText="Ask anything, share screen, or Ctrl+V image... (Enter: Send, Shift+Enter: New line)" />
 
                             <Grid Grid.Row="1">
                                 <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">

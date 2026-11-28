@@ -86,9 +86,9 @@ public sealed class AppSettings
 {
     public int SettingsSchemaVersion { get; set; } = 0;
     public string Language { get; set; } = "en";
-    public string Theme { get; set; } = "Dark"; // Dark, Light, System, LiquidGlass, HlslGlass
+    public string Theme { get; set; } = "Dark"; // Dark, Light, System
     public bool TransparentMode { get; set; } = true;
-    public string BackdropStyle { get; set; } = "Acrylic"; // Acrylic, Mica, LiquidGlass, HlslGlass, Solid
+    public string BackdropStyle { get; set; } = "Acrylic"; // Acrylic, Mica, Solid
     public PanelLayoutMode PanelMode { get; set; } = PanelLayoutMode.BottomRight;
     public bool AlwaysOnTop { get; set; } = true;
     public bool ExcludeFromScreenShare { get; set; } = false;

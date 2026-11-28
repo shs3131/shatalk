@@ -1,6 +1,24 @@
-# Day 1 — 2026-11-28: ShaTalk WinUI 3 Foundation, `v0.1.1-alpha` & `v0.1.2-alpha`
+# Day 1 — 2026-11-28: ShaTalk WinUI 3 Foundation, `v0.1.1-alpha`, `v0.1.2-alpha` & `v0.1.3-alpha`
 
 **ShaTalk** was built from the ground up as a lightweight native Windows 11 **WinUI 3** AI screen-sharing assistant using pure .NET CLI tooling (no Visual Studio required).
+
+---
+
+## `v0.1.3-alpha` Summary (Modern Windows 11 Fluent)
+
+- **Removed Experimental Liquid Glass Engines & Dependencies**: Uninstalled `LiquidGlassWinUI` and `WinUI.Composition.Hlsl` packages and deleted `GlassMaterialService.cs` for a clean, lightweight WinUI 3 Fluent build.
+- **Enter to Send & Shift+Enter for New Line**: Switched `TxtPromptInput` to `PreviewKeyDown` so pressing `Enter` sends immediately while `Shift+Enter` inserts a new line.
+- **Cleaner Modern Fluent UI**: Streamlined themes (`Dark`, `Light`, `System`) and native Windows 11 backdrops (`Acrylic`, `Mica`, `Solid`) with balanced corner radii and uncluttered header/composer spacing.
+- **Release x64 RAM Measurement (`fluent/ram-metrics.txt`)**:
+  - Active window: `VisibleWorkingSetMB = 188.8 MB` (`VisiblePrivateMB = 118.1 MB`)
+  - After minimizing to System Tray & `EmptyWorkingSet`: **`TrayTrimmedWorkingSetMB = 20.2 MB`**
+
+### `v0.1.3-alpha` Screenshots (`fluent/`)
+
+- ![Dark Fluent](fluent/01-dark-fluent.png)
+- ![Light Fluent](fluent/02-light-fluent.png)
+- ![Spotlight Fluent](fluent/03-spotlight-fluent.png)
+- ![Settings Fluent](fluent/04-settings-fluent.png)
 
 ---
 

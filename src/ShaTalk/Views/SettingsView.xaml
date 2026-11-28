@@ -30,8 +30,8 @@
                         FontWeight="SemiBold"
                         Foreground="{ThemeResource AgTextPrimaryBrush}"
                         VerticalAlignment="Center" />
-                    <Border Background="{ThemeResource AgAccentSoftBgBrush}" BorderBrush="{ThemeResource AgAccentSoftBorderBrush}" BorderThickness="1" CornerRadius="11" Padding="8,2">
-                        <TextBlock Text="v0.1.2-alpha" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource AgAccentPrimaryBrush}" />
+                    <Border Background="{ThemeResource AgAccentSoftBgBrush}" BorderBrush="{ThemeResource AgAccentSoftBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8,2">
+                        <TextBlock Text="Fluent" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource AgAccentPrimaryBrush}" />
                     </Border>
                 </StackPanel>
 
@@ -67,12 +67,10 @@
                             </StackPanel>
                             <StackPanel Grid.Column="1" Spacing="4">
                                 <TextBlock x:Name="LblTheme" Text="Theme" FontSize="11.5" Foreground="{ThemeResource AgTextSecondaryBrush}" />
-                                <ComboBox x:Name="CmbTheme" HorizontalAlignment="Stretch" CornerRadius="10" SelectionChanged="LiveSetting_Changed" DropDownOpened="ComboBox_DropDownOpened">
+                                <ComboBox x:Name="CmbTheme" HorizontalAlignment="Stretch" CornerRadius="8" SelectionChanged="LiveSetting_Changed" DropDownOpened="ComboBox_DropDownOpened">
                                     <ComboBoxItem x:Name="CmbThemeDark" Content="Dark (Antigravity)" Tag="Dark" />
                                     <ComboBoxItem x:Name="CmbThemeLight" Content="Light (Antigravity)" Tag="Light" />
                                     <ComboBoxItem x:Name="CmbThemeSystem" Content="System" Tag="System" />
-                                    <ComboBoxItem x:Name="CmbThemeLiquidGlass" Content="Liquid Glass (Experimental)" Tag="LiquidGlass" />
-                                    <ComboBoxItem x:Name="CmbThemeHlslGlass" Content="HLSL Liquid Glass (Experimental)" Tag="HlslGlass" />
                                 </ComboBox>
                             </StackPanel>
                         </Grid>
@@ -84,18 +82,16 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Spacing="4">
                                 <TextBlock x:Name="LblPanelMode" Text="Panel Layout" FontSize="11.5" Foreground="{ThemeResource AgTextSecondaryBrush}" />
-                                <ComboBox x:Name="CmbPanelMode" HorizontalAlignment="Stretch" CornerRadius="10" SelectionChanged="LiveSetting_Changed" DropDownOpened="ComboBox_DropDownOpened">
+                                <ComboBox x:Name="CmbPanelMode" HorizontalAlignment="Stretch" CornerRadius="8" SelectionChanged="LiveSetting_Changed" DropDownOpened="ComboBox_DropDownOpened">
                                     <ComboBoxItem x:Name="CmbModeBottomRight" Content="Bottom-Right Mode" Tag="BottomRight" />
                                     <ComboBoxItem x:Name="CmbModeSpotlight" Content="Spotlight Mode" Tag="Spotlight" />
                                 </ComboBox>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Spacing="4">
                                 <TextBlock x:Name="LblBackdropStyle" Text="Backdrop Material" FontSize="11.5" Foreground="{ThemeResource AgTextSecondaryBrush}" />
-                                <ComboBox x:Name="CmbBackdropStyle" HorizontalAlignment="Stretch" CornerRadius="10" SelectionChanged="LiveSetting_Changed" DropDownOpened="ComboBox_DropDownOpened">
+                                <ComboBox x:Name="CmbBackdropStyle" HorizontalAlignment="Stretch" CornerRadius="8" SelectionChanged="LiveSetting_Changed" DropDownOpened="ComboBox_DropDownOpened">
                                     <ComboBoxItem Content="Acrylic (Win 11)" Tag="Acrylic" />
                                     <ComboBoxItem Content="Mica Alt (Win 11)" Tag="Mica" />
-                                    <ComboBoxItem Content="Liquid Glass (LiquidGlassWinUI)" Tag="LiquidGlass" />
-                                    <ComboBoxItem Content="HLSL Liquid Glass (WinUI.Composition.Hlsl)" Tag="HlslGlass" />
                                     <ComboBoxItem Content="Solid" Tag="Solid" />
                                 </ComboBox>
                             </StackPanel>

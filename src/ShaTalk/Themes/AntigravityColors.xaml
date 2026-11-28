@@ -96,35 +96,15 @@
         <GradientStop Color="#38BDF8" Offset="1.0" />
     </LinearGradientBrush>
 
-    <!-- Experimental Liquid Glass Specular & Refractive Brushes -->
-    <LinearGradientBrush x:Key="AgLiquidBorderBrush" StartPoint="0,0" EndPoint="0.35,1">
-        <GradientStop Color="#96FFFFFF" Offset="0.0" />
-        <GradientStop Color="#36FFFFFF" Offset="0.24" />
-        <GradientStop Color="#16FFFFFF" Offset="0.76" />
-        <GradientStop Color="#5238BDF8" Offset="1.0" />
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="AgLiquidWindowSheenBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#72101522" Offset="0.0" />
-        <GradientStop Color="#5E0E1320" Offset="0.48" />
-        <GradientStop Color="#6A142138" Offset="1.0" />
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="AgLiquidTopSpecularBrush" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#00FFFFFF" Offset="0.0" />
-        <GradientStop Color="#C4FFFFFF" Offset="0.5" />
-        <GradientStop Color="#00FFFFFF" Offset="1.0" />
-    </LinearGradientBrush>
-
     <Style x:Key="AgIconButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Foreground" Value="{ThemeResource AgTextSecondaryBrush}" />
         <Setter Property="Padding" Value="5" />
-        <Setter Property="MinWidth" Value="26" />
-        <Setter Property="MinHeight" Value="26" />
-        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="MinWidth" Value="28" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">

@@ -116,6 +116,20 @@ public sealed class SettingsService
             changed = true;
         }
 
+        // Migrate removed LiquidGlass / HlslGlass themes cleanly to Modern Fluent Acrylic
+        if (string.Equals(s.Theme, "LiquidGlass", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(s.Theme, "HlslGlass", StringComparison.OrdinalIgnoreCase))
+        {
+            s.Theme = "Dark";
+            changed = true;
+        }
+        if (string.Equals(s.BackdropStyle, "LiquidGlass", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(s.BackdropStyle, "HlslGlass", StringComparison.OrdinalIgnoreCase))
+        {
+            s.BackdropStyle = "Acrylic";
+            changed = true;
+        }
+
         if (s.QuickPrompts == null || s.QuickPrompts.Count == 0)
         {
             s.QuickPrompts = AppSettings.CreateDefaultQuickPrompts();
